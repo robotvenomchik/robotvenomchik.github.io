@@ -3,23 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kyrylo Lypenko</title>
-<meta name="description" content="Electrical engineering and computer science student at CTU in Prague. Embedded systems, software, cybersecurity, math. Certificates and achievements.">
+<title>Kyrylo Lypenko — EE &amp; CS student, Prague</title>
+<meta name="description" content="Kyrylo Lypenko — electrical engineering and computer science student at CTU in Prague. Embedded systems, software, cybersecurity, math, GitHub projects.">
+<meta property="og:title" content="Kyrylo Lypenko — EE &amp; CS, Prague">
+<meta property="og:description" content="Electrical engineering and computer science at CTU Prague. Cryptography research, embedded systems, chatbots, math.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lypenkokyrylo.xyz/">
+<meta property="og:image" content="https://lypenkokyrylo.xyz/kyrylo-640.jpg">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#f1f5f9; --grid:#d5dee8; --ink:#16233a; --muted:#51607a; --accent:#2446d6; --card:#ffffff;
   --head:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
   --body:"Source Serif 4",Georgia,"Times New Roman",serif;
 }
+:root[data-theme="dark"]{--paper:#0f1726; --grid:#1c2740; --ink:#e6ecf7; --muted:#9aa8c2; --accent:#7f9bff; --card:#152036;}
 @media (prefers-color-scheme:dark){
-  :root{--paper:#0f1726; --grid:#1c2740; --ink:#e6ecf7; --muted:#9aa8c2; --accent:#7f9bff; --card:#152036;}
+  :root:not([data-theme="light"]){--paper:#0f1726; --grid:#1c2740; --ink:#e6ecf7; --muted:#9aa8c2; --accent:#7f9bff; --card:#152036;}
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth; scroll-padding-top:4.5rem}
+html{scroll-behavior:smooth; scroll-padding-top:4.75rem}
 body{
   margin:0; background:var(--paper); color:var(--ink);
   font-family:var(--body); font-size:1.125rem; line-height:1.65;
@@ -27,40 +34,85 @@ body{
     linear-gradient(var(--grid) 1px,transparent 1px),
     linear-gradient(90deg,var(--grid) 1px,transparent 1px);
   background-size:32px 32px;
+  transition:background-color .25s,color .25s;
 }
-main{max-width:46rem; margin:0 auto; padding:3.5rem 1.5rem 3rem}
+main{max-width:50rem; margin:0 auto; padding:3.25rem 1.5rem 3rem}
 h1,h2,h3{font-family:var(--head); line-height:1.05; margin:0}
 h1{font-size:clamp(3rem,11vw,5.5rem); font-weight:800; letter-spacing:-.03em}
-h2{font-size:1.6rem; font-weight:800; letter-spacing:-.01em; margin-bottom:1rem}
+h2{font-size:1.7rem; font-weight:800; letter-spacing:-.01em; margin:0 0 1.1rem}
+h2 .k{color:var(--accent); font-weight:600; font-size:1rem; letter-spacing:.12em; margin-right:.7rem}
 h2 small{font-weight:500; font-size:1rem; color:var(--muted); margin-left:.5rem}
 .lead{font-size:1.3rem; max-width:34rem; margin:1.25rem 0 0}
 .signal{display:block; width:100%; height:70px; margin:2rem 0 0; color:var(--accent)}
 .signal path{fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round;
   stroke-dasharray:1400; stroke-dashoffset:1400; animation:draw 2.2s ease-out .2s forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
-@media (prefers-reduced-motion:reduce){.signal path{animation:none; stroke-dashoffset:0} html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){
+  .signal path{animation:none; stroke-dashoffset:0}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1 !important; transform:none !important; transition:none}
+}
 section{margin-top:3.5rem}
-p{margin:0 0 1rem; max-width:38rem}
+p{margin:0 0 1rem; max-width:40rem}
 a{color:var(--accent); text-underline-offset:.2em}
 a:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
 
+/* ---------- nav ---------- */
+nav.top{position:sticky; top:0; z-index:5; background:var(--paper); border-bottom:2px solid var(--ink);
+  display:flex; align-items:center; gap:1rem; padding:.55rem 1.25rem .55rem 0;
+  font-family:var(--head); font-weight:500; white-space:nowrap; transition:background-color .25s}
+nav.top .brand{font-weight:800; font-size:1.05rem; color:var(--ink); text-decoration:none; letter-spacing:-.02em; padding-left:1rem}
+nav.top .brand b{color:var(--accent)}
+nav.top .links{display:flex; gap:1.1rem; overflow-x:auto; flex:1; scrollbar-width:none}
+nav.top .links::-webkit-scrollbar{display:none}
+nav.top .links a{color:var(--muted); text-decoration:none; padding:.15rem 0; border-bottom:2px solid transparent; transition:color .15s}
+nav.top .links a:hover{color:var(--ink)}
+nav.top .links a.active{color:var(--accent); border-bottom-color:var(--accent)}
+#themeToggle{flex:0 0 auto; width:2.4rem; height:2.4rem; border-radius:50%; border:2px solid var(--ink); background:var(--card);
+  color:var(--ink); font-size:1rem; cursor:pointer; line-height:1; display:grid; place-items:center; transition:background .15s,color .15s}
+#themeToggle:hover{background:var(--ink); color:var(--paper)}
+
+/* ---------- hero ---------- */
+.hero{display:flex; align-items:center; gap:1.75rem; flex-wrap:wrap}
+.hero>div{flex:1 1 20rem}
+.portrait{width:160px; height:160px; object-fit:cover; object-position:50% 20%; border:3px solid var(--ink);
+  background:var(--card); display:block; position:relative; z-index:1}
+.hero .status{font-family:var(--head); font-weight:600; font-size:1rem; color:var(--muted); margin-top:.9rem; display:flex; flex-wrap:wrap; gap:.4rem 1rem}
+.hero .status span::before{content:"— "; color:var(--accent)}
+
 .socials{display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1.5rem}
 .pill{font-family:var(--head); font-weight:500; font-size:1rem; text-decoration:none; color:var(--ink);
-  background:var(--card); border:2px solid var(--ink); padding:.35rem .9rem; transition:background .15s,color .15s}
-.pill:hover{background:var(--ink); color:var(--paper)}
+  background:var(--card); border:2px solid var(--ink); padding:.35rem .9rem; transition:background .15s,color .15s,transform .15s}
+.pill:hover{background:var(--ink); color:var(--paper); transform:translateY(-1px)}
 
-nav.jump{position:sticky; top:0; z-index:5; background:var(--paper); border-bottom:2px solid var(--ink);
-  display:flex; gap:1.25rem; overflow-x:auto; padding:.6rem 1.5rem; font-family:var(--head); font-weight:500; white-space:nowrap}
-nav.jump a{color:var(--ink); text-decoration:none}
-nav.jump a:hover{color:var(--accent)}
-
-ul.focus{list-style:none; padding:0; margin:0; display:grid; gap:.75rem}
-ul.focus li{background:var(--card); border-left:4px solid var(--accent); padding:.7rem 1rem}
-ul.focus b{font-family:var(--head); font-weight:800; margin-right:.4rem}
-.project{background:var(--card); border:2px solid var(--ink); padding:1.25rem 1.4rem}
+/* ---------- cards ---------- */
+.cards{display:grid; gap:1rem; grid-template-columns:1fr}
+@media (min-width:720px){ .cards.two{grid-template-columns:1fr 1fr} }
+.project{background:var(--card); border:2px solid var(--ink); padding:1.25rem 1.4rem; transition:transform .18s, box-shadow .18s}
+.project:hover{transform:translateY(-2px); box-shadow:4px 4px 0 var(--ink)}
 .project h3{margin:0 0 .4rem; font-size:1.3rem}
 .project p{margin:0}
+.project .photo{display:block; width:100%; aspect-ratio:5/2; object-fit:cover; object-position:50% 30%;
+  border-bottom:2px solid var(--ink); margin:0 0 1rem}
+.project .photo.center{object-position:50% 50%}
+.project .tag{font-family:var(--head); font-weight:500; font-size:.95rem; color:var(--muted); margin:0 0 .6rem}
+ul.bul{margin:.3rem 0 .6rem; padding-left:1.2rem; max-width:40rem}
+ul.bul li{margin-bottom:.3rem}
+.note{margin-top:1.25rem; color:var(--muted)}
 
+/* ---------- chips ---------- */
+ul.chips{list-style:none; padding:0; margin:0 0 1.5rem; display:flex; flex-wrap:wrap; gap:.6rem}
+ul.chips li{font-family:var(--head); font-weight:500; font-size:1rem; background:var(--card); border:2px solid var(--ink); padding:.3rem .85rem}
+
+/* ---------- languages ---------- */
+.langs{list-style:none; padding:0; margin:0 0 1.75rem; display:grid; grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr)); gap:.75rem}
+.langs li{background:var(--card); border-left:4px solid var(--accent); padding:.6rem .9rem; display:flex; flex-direction:column; justify-content:center}
+.langs span{font-size:.95rem; color:var(--muted)}
+.langs b{font-family:var(--head); font-weight:800; font-size:1.5rem; line-height:1.2}
+h3.sub{font-size:1.1rem; font-weight:800; margin:0 0 .75rem}
+h3.sub small{font-weight:500; color:var(--muted); margin-left:.4rem}
+
+/* ---------- docs lists ---------- */
 ul.docs{list-style:none; padding:0; margin:0; border:2px solid var(--ink); background:var(--card)}
 ul.docs li+li{border-top:1px solid var(--grid)}
 ul.docs a{display:flex; justify-content:space-between; align-items:baseline; gap:1rem; padding:.7rem 1rem;
@@ -71,48 +123,58 @@ ul.docs a:hover .t{color:var(--accent)}
 .m{font-size:.95rem; color:var(--muted); text-align:right}
 .m::after{content:" ↗"; color:var(--accent)}
 
-.langs{list-style:none; padding:0; margin:0 0 1.75rem; display:grid; grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr)); gap:.75rem}
-.langs li{background:var(--card); border-left:4px solid var(--accent); padding:.6rem .9rem; display:flex; flex-direction:column}
-.langs span{font-size:.95rem; color:var(--muted)}
-.langs b{font-family:var(--head); font-weight:800; font-size:1.5rem; line-height:1.2}
-h3.sub{font-size:1.1rem; font-weight:800; margin:0 0 .75rem}
-h3.sub small{font-weight:500; color:var(--muted); margin-left:.4rem}
-.project p+p{margin-top:.7rem}
-.hero{display:flex; align-items:center; gap:1.75rem; flex-wrap:wrap}
-.hero>div{flex:1 1 20rem}
-.portrait{width:160px; height:160px; object-fit:cover; object-position:50% 20%; border:3px solid var(--ink); background:var(--card); display:block}
-.logo{float:right; width:64px; height:64px; object-fit:cover; margin:0 0 .5rem 1rem; border:2px solid var(--ink)}
-.cards{display:grid; gap:1rem}
-ul.chips{list-style:none; padding:0; margin:0 0 1.5rem; display:flex; flex-wrap:wrap; gap:.6rem}
-ul.chips li{font-family:var(--head); font-weight:500; font-size:1rem; background:var(--card); border:2px solid var(--ink); padding:.3rem .85rem}
-ul.bul{margin:.3rem 0 .6rem; padding-left:1.2rem; max-width:38rem}
-ul.bul li{margin-bottom:.3rem}
-.project h3.sub{font-size:1.1rem}
-.project .tag{font-family:var(--head); font-weight:500; font-size:.95rem; color:var(--muted); margin:0 0 .6rem}
-.note{margin-top:1.25rem; color:var(--muted)}
-footer{margin-top:4rem; color:var(--muted); font-size:1rem}
+/* ---------- github repos ---------- */
+.repo .repo-head{display:flex; justify-content:space-between; align-items:baseline; gap:.75rem; margin:0 0 .3rem}
+.repo .repo-head h3{margin:0; font-size:1.3rem}
+.repo .repo-head h3 a{color:var(--ink); text-decoration:none}
+.repo .repo-head h3 a::after{content:" ↗"; color:var(--accent); font-size:.9em}
+.repo:hover .repo-head h3 a{color:var(--accent)}
+.lang{font-family:var(--head); font-weight:500; font-size:.9rem; color:var(--muted); display:inline-flex; align-items:center; gap:.4rem; white-space:nowrap}
+.lang i{width:.7rem; height:.7rem; border-radius:50%; display:inline-block}
+.repo p+p{margin-top:.7rem}
+.repo .topics{font-family:var(--head); font-weight:500; font-size:.92rem; color:var(--muted)}
+.repo-cta{margin-top:1.25rem}
+
+/* ---------- reveal on scroll ---------- */
+.reveal{opacity:0; transform:translateY(16px); transition:opacity .55s ease, transform .55s ease}
+.reveal.in{opacity:1; transform:none}
+
+footer{margin-top:4rem; color:var(--muted); font-size:1rem; display:flex; flex-wrap:wrap; gap:.25rem 1.25rem; justify-content:space-between}
+footer a{color:var(--muted)}
+footer a:hover{color:var(--accent)}
 </style>
 </head>
 <body>
-<nav class="jump" aria-label="Sections">
-  <a href="#work">Focus</a>
-  <a href="#experience">Experience</a>
-  <a href="#education">Education</a>
-  <a href="#skills">Skills</a>
-  <a href="#languages">Languages</a>
-  <a href="#projects">Projects</a>
-  <a href="#awards">Awards</a>
-  <a href="#courses">Courses</a>
-  <a href="#contact">Contact</a>
+<nav class="top" aria-label="Sections">
+  <a class="brand" href="#top">K<b>·</b>L</a>
+  <div class="links">
+    <a href="#focus">Focus</a>
+    <a href="#experience">Experience</a>
+    <a href="#volunteering">Volunteering</a>
+    <a href="#education">Education</a>
+    <a href="#github">GitHub</a>
+    <a href="#skills">Skills</a>
+    <a href="#languages">Languages</a>
+    <a href="#projects">Projects</a>
+    <a href="#awards">Awards</a>
+    <a href="#courses">Courses</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <button id="themeToggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">☾</button>
 </nav>
 
-<main>
+<main id="top">
   <header>
     <div class="hero">
-      <img class="portrait" src="kyrylo.jpg" alt="Portrait of Kyrylo Lypenko" width="160" height="160">
+      <img class="portrait" src="kyrylo-640.jpg" alt="Portrait of Kyrylo Lypenko" width="160" height="160" fetchpriority="high">
       <div>
         <h1>Kyrylo Lypenko</h1>
-        <p class="lead">I study electrical engineering and computer science at CTU in Prague.</p>
+        <p class="lead" lang="uk">І наперед не треба ворожити, і за минулим плакати не варт. 🇺🇦 🇺🇸 🇪🇸 🇨🇿 🇩🇪</p>
+        <p class="status">
+          <span>CTU FEL, Prague</span>
+          <span>Cybersecurity · Embedded · Math</span>
+          <span>Open to internships</span>
+        </p>
       </div>
     </div>
     <div class="socials">
@@ -126,8 +188,8 @@ footer{margin-top:4rem; color:var(--muted); font-size:1rem}
     </svg>
   </header>
 
-  <section id="work">
-    <h2>What I work on</h2>
+  <section id="focus" class="reveal">
+    <h2><span class="k">01</span>What I work on</h2>
     <ul class="chips">
       <li>Cybersecurity</li>
       <li>Electrical engineering</li>
@@ -140,8 +202,8 @@ footer{margin-top:4rem; color:var(--muted); font-size:1rem}
     </ul>
   </section>
 
-  <section id="experience">
-    <h2>Experience</h2>
+  <section id="experience" class="reveal">
+    <h2><span class="k">02</span>Experience</h2>
     <div class="cards">
       <div class="project">
         <h3>Freelance chatbot developer</h3>
@@ -183,50 +245,78 @@ footer{margin-top:4rem; color:var(--muted); font-size:1rem}
     </div>
   </section>
 
-  <section id="education">
-    <h2>Education</h2>
-    <div class="cards">
+  <section id="volunteering" class="reveal">
+    <h2><span class="k">03</span>Volunteering</h2>
+    <div class="cards two">
       <div class="project">
+        <img class="photo center" src="33_zabig_pid_kashtanamy.jpg" alt="Volunteering at the 33rd Run under the Chestnut Trees charity run in Kyiv" width="800" height="320" loading="lazy">
+        <h3>Volunteer</h3>
+        <p class="tag">33rd Run under the Chestnut Trees · Charity run · Kyiv</p>
+        <p>Volunteered at one of Kyiv's longest-running charity runs. Proceeds fund medical equipment for the Center for Child Cardiology and Cardiac Surgery of the Ministry of Health of Ukraine — a recipient since 2002; last year the fund helped rebuild the children's cardiology wing after it was struck on 8 July 2024.</p>
+        <p><a href="https://www.instagram.com/euinua/" target="_blank" rel="noopener">euinua ↗</a> · <a href="https://www.instagram.com/probigpidkashtanamy/" target="_blank" rel="noopener">probigpidkashtanamy ↗</a></p>
+      </div>
+      <div class="project">
+        <img class="photo" src="volonteer.jpg" alt="Volunteering at an art therapy fundraiser for Ukrainian veterans" width="800" height="320" loading="lazy">
+        <h3>Volunteer — art therapy fundraiser</h3>
+        <p class="tag">Fundraising · Art therapy for Ukrainian veterans</p>
+        <p>Volunteered at a fundraising event supporting art therapy programs for Ukrainian veterans.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="education" class="reveal">
+    <h2><span class="k">04</span>Education</h2>
+    <div class="cards two">
+      <div class="project">
+        <img class="photo" src="cvut.jpg" alt="Kyrylo Lypenko in front of the Faculty of Electrical Engineering building at CTU in Prague" width="800" height="320" loading="lazy">
         <h3>Czech Technical University in Prague</h3>
         <p class="tag">Faculty of Electrical Engineering · Bachelor's · 2026 – 2029</p>
         <p>Electrical engineering and computer science, in the English-taught program.</p>
       </div>
       <div class="project">
+        <img class="photo center" src="harant.jpg" alt="Kyrylo Lypenko at Lyceum Harant Osvita" width="800" height="320" loading="lazy">
         <h3>Lyceum Harant Osvita</h3>
         <p class="tag">High school diploma · 2016 – May 2026</p>
+        <p>Graduated in 2026; continued studies at CTU Prague.</p>
       </div>
     </div>
   </section>
 
-  <section id="skills">
-    <h2>Skills &amp; services</h2>
+  <section id="github" class="reveal">
+    <h2><span class="k">05</span>GitHub <small>code &amp; projects</small></h2>
+    <div class="cards two" id="repo-cards"></div>
+    <p class="repo-cta"><a class="pill" href="https://github.com/robotvenomchik?tab=repositories" target="_blank" rel="noopener">All repositories ↗</a></p>
+  </section>
+
+  <section id="skills" class="reveal">
+    <h2><span class="k">06</span>Skills &amp; services</h2>
     <h3 class="sub">Main skills</h3>
     <ul class="chips">
-      <li>Cybersecurity</li>
-      <li>Project Management</li>
-      <li>Electrical Engineering</li>
-      <li>C++</li>
       <li>Python</li>
+      <li>C++</li>
+      <li>Java</li>
+      <li>JavaScript</li>
+      <li>React</li>
+      <li>SQL</li>
+      <li>Embedded (ESP32)</li>
+      <li>Cybersecurity</li>
     </ul>
     <h3 class="sub">Services</h3>
     <ul class="chips">
-      <li>Program Management</li>
-      <li>IT Consulting</li>
-      <li>Backup &amp; Recovery Systems</li>
-      <li>Cybersecurity</li>
-      <li>Data Recovery</li>
-      <li>Home Networking</li>
-      <li>Information Security</li>
-      <li>Project Management</li>
-      <li>Business Analytics</li>
+      <li>Chatbots &amp; automation</li>
+      <li>Web apps &amp; landing pages</li>
+      <li>Cybersecurity consulting</li>
+      <li>Home networking</li>
+      <li>Data recovery &amp; backups</li>
+      <li>Business analytics</li>
     </ul>
   </section>
 
-  <section id="languages">
-    <h2>Languages</h2>
+  <section id="languages" class="reveal">
+    <h2><span class="k">07</span>Languages</h2>
     <ul class="langs">
       <li><span>Ukrainian</span><b>C2</b></li>
-      <li><span>russian</span><b>Bilingual</b></li>
+      <li><span>Russian</span><b>Bilingual</b></li>
       <li><span>English</span><b>C2</b></li>
       <li><span>German</span><b>B1+</b></li>
       <li><span>Czech</span><b>A2</b></li>
@@ -236,52 +326,150 @@ footer{margin-top:4rem; color:var(--muted); font-size:1rem}
     <ul class="docs" id="l-languages"></ul>
   </section>
 
-  <section id="projects">
-    <h2>Projects</h2>
+  <section id="projects" class="reveal">
+    <h2><span class="k">08</span>Projects</h2>
     <div class="cards">
       <div class="project">
         <h3>Encryption algorithm</h3>
         <p class="tag">Research paper · Junior Academy of Sciences (KMAN)</p>
-        <p>A research project on an encryption algorithm that I worked on for a year. I defended it and later presented it at a conference. I didn't take first place, but it showed me how an idea can grow into something useful, and it led me to the team for my first international hackathon.</p>
-        <p><a href="https://drive.google.com/file/d/1gMXLllKz_-FlcixKunB4u1qrQHrZSEhv/view?usp=sharing" target="_blank" rel="noopener">Read the paper ↗</a></p>
+        <p>A research project on an encryption algorithm that I worked on for a year. I defended it and later presented it at a conference. It showed me how an idea can grow into something useful, and it led me to the team for my first international hackathon.</p>
+        <p><a href="https://drive.google.com/file/d/1gMXLllKz_-FlcixKunB4u1qrQHrZSEhv/view?usp=sharing" target="_blank" rel="noopener">Certificate ↗</a></p>
       </div>
       <div class="project">
         <h3>Platform for starting projects</h3>
         <p class="tag">International hackathon, Bucharest</p>
-        <p>With a small team and very little time, we designed a platform where people can find everything they need to start a project or a research: team members, experts and financial aid. We won a bronze medal.</p>
+        <p>With a small team and very little time, we designed a platform where people can find everything they need to start a project or research: team members, experts and financial aid. We won a bronze medal.</p>
         <p><a href="https://drive.google.com/file/d/1ePOQkAOCQ5uJZdGTH9aWDPAR1qKbOOti/view?usp=sharing" target="_blank" rel="noopener">View certificate ↗</a></p>
+        <p><a href="https://github.com/IVNsell/NeuroFlow" target="_blank" rel="noopener">Project on GitHub ↗</a></p>
       </div>
       <div class="project">
-        <img class="logo" src="logo.jpg" alt="" width="64" height="64">
+        <img class="photo" src="build_futre.jpg" alt="The Build Future team at Kyiv Aviation University" width="800" height="320" loading="lazy">
         <h3>SafeGuard</h3>
         <p class="tag">Build Future · Kyiv Aviation University</p>
         <p>A wearable emergency response device built on the ESP32. It is meant to get help to a person quickly when something goes wrong. I made it in Build Future, a weekly engineering program covering electrical, mechanical and civil engineering.</p>
+        <p><a href="https://docs.google.com/document/d/1FWdiAbvbsG-6q6TRBZB_uAT2fApCbMey/view?usp=sharing" target="_blank" rel="noopener">ESP32 Health Monitor — documentation ↗</a></p>
       </div>
     </div>
     <p class="note">More photos and details from these projects are on my <a href="https://www.instagram.com/rvenomchik/">Instagram</a>.</p>
   </section>
-  <section id="awards"><h2>Competitions &amp; awards <small id="n-awards"></small></h2><ul class="docs" id="l-awards"></ul></section>
-  <section id="courses"><h2>Courses &amp; programming <small id="n-courses"></small></h2><ul class="docs" id="l-courses"></ul></section>
 
-  <section id="contact">
-    <h2>Contact</h2>
+  <section id="awards" class="reveal"><h2><span class="k">09</span>Competitions &amp; awards <small id="n-awards"></small></h2><ul class="docs" id="l-awards"></ul></section>
+  <section id="courses" class="reveal"><h2><span class="k">10</span>Courses &amp; programming <small id="n-courses"></small></h2><ul class="docs" id="l-courses"></ul></section>
+
+  <section id="contact" class="reveal">
+    <h2><span class="k">11</span>Contact</h2>
     <p>I am open to engineering internships, hackathons and research collaborations. The fastest way to reach me is <a href="https://www.linkedin.com/in/lypenko-kyrylo-255986300/">LinkedIn</a>. You can also write on <a href="https://t.me/venom06112008k">Telegram</a>. My code lives on <a href="https://github.com/robotvenomchik">GitHub</a>.</p>
+    <div class="socials">
+      <a class="pill" href="https://www.linkedin.com/in/lypenko-kyrylo-255986300/">LinkedIn ↗</a>
+      <a class="pill" href="https://t.me/venom06112008k">Telegram ↗</a>
+      <a class="pill" href="https://github.com/robotvenomchik">GitHub ↗</a>
+    </div>
   </section>
 
-  <footer>Prague, Czechia</footer>
+  <footer>
+    <span>Prague, Czechia</span>
+    <span>© 2026 Kyrylo Lypenko · built on GitHub Pages</span>
+  </footer>
 </main>
 
 <script>
-// To add a document: add one line to the right group. g = languages | awards | courses
+/* ---------- theme toggle ---------- */
+(function(){
+  var root = document.documentElement, btn = document.getElementById("themeToggle");
+  var saved = null;
+  try { saved = localStorage.getItem("theme"); } catch(e){}
+  if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+  function icon(){
+    var dark = root.getAttribute("data-theme") === "dark" ||
+      (!root.hasAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    btn.textContent = dark ? "☀" : "☾";
+  }
+  btn.addEventListener("click", function(){
+    var dark = root.getAttribute("data-theme") === "dark" ||
+      (!root.hasAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    root.setAttribute("data-theme", dark ? "light" : "dark");
+    try { localStorage.setItem("theme", dark ? "light" : "dark"); } catch(e){}
+    icon();
+  });
+  icon();
+})();
+
+/* ---------- reveal on scroll ---------- */
+(function(){
+  var els = document.querySelectorAll(".reveal");
+  if (!("IntersectionObserver" in window)) { els.forEach(function(el){ el.classList.add("in"); }); return; }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {rootMargin:"0px 0px -8% 0px"});
+  els.forEach(function(el){ io.observe(el); });
+})();
+
+/* ---------- scrollspy for nav ---------- */
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll("nav.top .links a"));
+  var map = {};
+  links.forEach(function(a){ map[a.getAttribute("href").slice(1)] = a; });
+  if (!("IntersectionObserver" in window)) return;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) {
+        links.forEach(function(a){ a.classList.remove("active"); });
+        var a = map[en.target.id];
+        if (a) a.classList.add("active");
+      }
+    });
+  }, {rootMargin:"-40% 0px -55% 0px"});
+  Object.keys(map).forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) io.observe(el);
+  });
+})();
+
+/* ---------- github repos ----------
+   To add a repo: add one line. lang color from GitHub language colors. */
+var LANG_COLOR = {Python:"#3572A5", JavaScript:"#f1e05a", Java:"#b07219", "C++":"#f34b7d", Kotlin:"#A97BFF", HTML:"#e34c26", Rust:"#dea584", Go:"#00ADD8"};
+var REPOS = [
+  {n:"Algopy", u:"https://github.com/robotvenomchik/Cryptography_lib", l:"Python", t:"Encryption library · 2025 – 2026",
+   d:"A modular, byte-oriented encryption library: 26 ciphers from AES-GCM, ChaCha20-Poly1305, RSA and ECIES to my own CAV3 research profile. Unified API, self-tests, benchmark reports and a demo runner.",
+   x:"AES-GCM · ChaCha20 · RSA-OAEP · CAV3"},
+  {n:"Prisoners' Dilemma", u:"https://github.com/robotvenomchik/PrisonersDilemma", l:"Python", t:"Game theory · FEL ČVUT course project",
+   d:"12 player strategies evolved from Tit-for-Tat, a round-robin tournament harness and profiles against reference strategies — with a full write-up of every bug that shaped them.",
+   x:"Wary TFT · tournament harness"},
+  {n:"Neon Space Defender", u:"https://github.com/robotvenomchik/Neon_Space_Defender", l:"JavaScript", t:"Browser game · 2026",
+   d:"A neon space shooter written in vanilla JS on canvas — game loop, sprites and scoring, no frameworks. Runs in the browser with a local dev server.",
+   x:"vanilla JS · canvas"},
+  {n:"SafeGuard", u:"https://github.com/robotvenomchik", l:"C++", t:"ESP32 hardware · Build Future",
+   d:"A wearable emergency-response device: motion detection and SOS alerting on ESP32. See the Projects section for the story and photos.",
+   x:"ESP32 · embedded"}
+];
+(function(){
+  var wrap = document.getElementById("repo-cards");
+  REPOS.forEach(function(r){
+    var el = document.createElement("div");
+    el.className = "project repo";
+    var dot = LANG_COLOR[r.l] || "#888";
+    el.innerHTML =
+      '<div class="repo-head"><h3><a href="' + r.u + '" target="_blank" rel="noopener">' + r.n + '</a></h3>' +
+      '<span class="lang"><i style="background:' + dot + '"></i>' + r.l + '</span></div>' +
+      '<p class="tag">' + r.t + '</p>' +
+      '<p>' + r.d + '</p>' +
+      '<p class="topics">' + r.x + '</p>';
+    wrap.appendChild(el);
+  });
+})();
+
+/* ---------- certificates, awards, courses ----------
+   To add a document: add one line to the right group. g = languages | awards | courses */
 var D = "https://drive.google.com/file/d/";
 var DOCS = [
   {g:"languages", t:"IELTS Academic", m:"Band 7.5 · PDF", u:D+"1JXcCK_suEm-Soh992ls7oKEWuDwrx7zz/view?usp=sharing"},
   {g:"languages", t:"Duolingo English Test", m:"PDF", u:D+"1GMusXpB9wA03MqQ_MILcgBGH9KHAePQf/view?usp=sharing"},
-  {g:"languages", t:"German B2", m:"Certificate · image", u:D+"1PXlzoI4Brgs6FvyG_-EHz5Gw8F4I-pY1/view?usp=sharing"},
+  {g:"languages", t:"German B1.3", m:"Certificate · PDF", u:D+"1brAqTiGszEA1ynOAlbunaFE5j3-dpzI7/view?usp=sharing"},
 
   {g:"awards", t:"Infomatrix 2025", m:"Bronze · PDF", u:D+"1ePOQkAOCQ5uJZdGTH9aWDPAR1qKbOOti/view?usp=sharing"},
   {g:"awards", t:"Linguistics Olympiad", m:"3rd place · PDF", u:D+"1UYjHJyFQGPYSR9kpnabqlGOuP4ubPWsH/view?usp=sharing"},
-  {g:"awards", t:"English Olympiad, school stage", m:"3rd place · PDF", u:D+"1KyA2lUrTTgRYDNN1JIlcw8B5u0WsXKxe/view?usp=sharing"},
   {g:"awards", t:"English Olympiad, district stage", m:"PDF", u:D+"1NA2AwTYoojuj_v-g346gBMpCU7zP4Ivg/view?usp=sharing"},
   {g:"awards", t:"English Olympiad, Kyiv stage", m:"PDF", u:D+"1c5HJ0ZYHNisHshhEtXY3QcNb3xsmvZpV/view?usp=sharing"},
   {g:"awards", t:"EU Study Days, online part", m:"PDF", u:D+"1XnxBDnOgI24D0xAFYOxnYG31BoxiGPTj/view?usp=sharing"},
@@ -297,7 +485,6 @@ var DOCS = [
   {g:"courses", t:"React", m:"PDF", u:D+"1uAi97IuhvZg3KAyIhQqIHsR1WGkcnlv1/view?usp=sharing"},
   {g:"courses", t:"LIG CSC certificate", m:"PDF", u:D+"1wjc6t_iLNO86SoYl6JdWTQzyWOFmmp1C/view?usp=sharing"},
   {g:"courses", t:"Business Analysis", m:"PDF", u:D+"14Ds26hEq0qW0ztaEUtpMhfr1c0MF1nqT/view?usp=sharing"},
-  {g:"courses", t:"Qualified participation confirmation", m:"German · PDF", u:D+"1brAqTiGszEA1ynOAlbunaFE5j3-dpzI7/view?usp=sharing"},
 ];
 ["languages","awards","courses"].forEach(function(g){
   var list = document.getElementById("l-"+g), n = 0;
