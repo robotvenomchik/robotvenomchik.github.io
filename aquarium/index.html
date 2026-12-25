@@ -1,0 +1,1894 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>a quiet aquarium</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐟</text></svg>">
+<style>
+/* ============ a css aquarium v2 — pure vibes, now with weather ============ */
+:root{
+  --water-top:#3aa8cf;
+  --water-bot:#0a3a55;
+  --orb-rgb:255,246,216;
+  --ray-rgb:255,250,240;
+  --ray:.5;
+  --caus:.45;
+  --sf:.2;
+  --night:0;
+  --amb:1;
+  --dawn:0;
+  --rain:0;
+  --mote-c:rgba(230,245,255,.6);
+}
+/* registered for buttery theme crossfades */
+@property --water-top{ syntax:'<color>'; inherits:true; initial-value:#3aa8cf }
+@property --water-bot{ syntax:'<color>'; inherits:true; initial-value:#0a3a55 }
+@property --sand-1{ syntax:'<color>'; inherits:true; initial-value:#2c4750 }
+@property --sand-2{ syntax:'<color>'; inherits:true; initial-value:#16232c }
+@property --rock-a{ syntax:'<color>'; inherits:true; initial-value:#3d4f59 }
+@property --rock-b{ syntax:'<color>'; inherits:true; initial-value:#22323b }
+@property --rock-c{ syntax:'<color>'; inherits:true; initial-value:#16242c }
+@property --dune-c{ syntax:'<color>'; inherits:true; initial-value:#1d3038 }
+html{ transition:--water-top 2.2s, --water-bot 2.2s }
+body{
+  transition:--sand-1 1.8s, --sand-2 1.8s, --rock-a 1.8s, --rock-b 1.8s, --rock-c 1.8s, --dune-c 1.8s;
+}
+.theme-kelp{ --sand-1:#24403c; --sand-2:#0f1f1b; --rock-a:#33544a; --rock-b:#1e3730; --rock-c:#142621; --dune-c:#183028 }
+.theme-abyss{ --sand-1:#101d29; --sand-2:#06090f; --rock-a:#1c2f42; --rock-b:#111e2c; --rock-c:#0a141e; --dune-c:#0d1822 }
+.theme-lagoon{ --sand-1:#9ccfc4; --sand-2:#5e9c92; --rock-a:#7fa8a4; --rock-b:#54767a; --rock-c:#3c5a60; --dune-c:#6fa39a }
+*{ box-sizing:border-box; margin:0; padding:0 }
+html,body{ height:100% }
+body{
+  overflow:hidden; background:#06131d; color:#eaf6ff;
+  font-family:ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  cursor:none; touch-action:none; user-select:none; -webkit-user-select:none;
+}
+#stage{
+  position:fixed; inset:0; overflow:hidden;
+  background:linear-gradient(180deg, var(--water-top) 0%, var(--water-bot) 78%);
+  animation:appear 2.2s ease both;
+}
+@keyframes appear{ from{opacity:0} to{opacity:1} }
+
+/* ---------- sun / moon glow ---------- */
+.orb{
+  position:absolute; z-index:1; width:180px; height:180px; border-radius:50%;
+  left:var(--ox,50%); top:var(--oy,12%);
+  transform:translate(-50%,-50%); filter:blur(1px); pointer-events:none;
+  background:radial-gradient(circle,
+    rgba(var(--orb-rgb),.95) 0%,
+    rgba(var(--orb-rgb),.35) 34%,
+    rgba(var(--orb-rgb),0) 68%);
+}
+
+/* ---------- the whale (rare, deep, polite) ---------- */
+#whale{ position:absolute; inset:0; z-index:2; pointer-events:none }
+.whale{
+  position:absolute; left:0; top:0; width:520px; height:170px;
+  opacity:0; transition:opacity 2.5s; will-change:transform;
+}
+.whale .wbody{
+  position:absolute; inset:0;
+  border-radius:50% 50% 46% 46% / 62% 62% 42% 42%;
+  background:radial-gradient(70% 90% at 38% 30%,
+    rgba(12,30,46,.7) 0%, rgba(10,24,38,.42) 55%, rgba(10,24,38,0) 78%);
+}
+.whale .wtail{
+  position:absolute; left:-118px; top:30px; width:150px; height:110px;
+  background:radial-gradient(70% 80% at 60% 40%, rgba(12,30,46,.6), rgba(12,30,46,0) 75%);
+  clip-path:polygon(100% 50%, 0 6%, 26% 50%, 0 94%);
+  transform-origin:88% 50%;
+  animation:wtail 5.5s ease-in-out infinite alternate;
+}
+.whale .wpfin{
+  position:absolute; left:150px; top:104px; width:86px; height:30px;
+  border-radius:60% 40% 50% 50%;
+  background:rgba(10,24,38,.35); transform:rotate(26deg);
+}
+@keyframes wtail{ from{ transform:rotate(6deg) } to{ transform:rotate(-7deg) } }
+
+/* ---------- god rays ---------- */
+.rays{ position:absolute; inset:-12% -6% 0 -6%; z-index:2; opacity:var(--ray,.4); pointer-events:none; will-change:transform }
+.ray{
+  position:absolute; top:0; width:var(--rw,10vw); height:135%;
+  background:linear-gradient(180deg,
+    rgba(var(--ray-rgb),.30),
+    rgba(var(--ray-rgb),.10) 45%,
+    rgba(var(--ray-rgb),0) 78%);
+  transform-origin:top center;
+  animation:sway var(--rd,11s) ease-in-out infinite alternate;
+  mix-blend-mode:screen; filter:blur(2px);
+}
+@keyframes sway{
+  from{ transform:rotate(calc(var(--rr,14deg) - 2.5deg)) }
+  to  { transform:rotate(calc(var(--rr,14deg) + 2.5deg)) }
+}
+
+/* ---------- drifting motes ---------- */
+.motes{ position:absolute; inset:0; z-index:3; pointer-events:none; will-change:transform }
+.mote{
+  position:absolute; border-radius:50%;
+  width:var(--sz,3px); height:var(--sz,3px);
+  background:var(--mote-c);
+  animation:drift var(--dur,9s) ease-in-out infinite alternate;
+}
+@keyframes drift{
+  from{ transform:translate3d(0,0,0) }
+  to  { transform:translate3d(12px,-46px,0) }
+}
+body.night .mote, body.theme-abyss .mote{ box-shadow:0 0 8px 1px var(--mote-c) }
+
+/* ---------- seaweed ---------- */
+.weeds{ position:absolute; inset:0; pointer-events:none; will-change:transform }
+.weeds.back{ z-index:4 } .weeds.front{ z-index:8 }
+.weed{ position:absolute; width:12px; height:var(--h,140px) }
+.weed .seg{
+  position:absolute; left:0; width:100%;
+  background:var(--wc,#2f8f63);
+  border-radius:40% 60% 30% 70% / 12% 18% 14% 22%;
+  transform-origin:50% 100%;
+  animation:seg var(--sd,4.5s) ease-in-out infinite alternate;
+}
+.weed .seg:nth-child(1){ bottom:0;    height:44%; filter:brightness(.72) }
+.weed .seg:nth-child(2){ bottom:40%; height:42%; animation-delay:calc(var(--sd,4.5s) * -.3) }
+.weed .seg:nth-child(3){ bottom:78%; height:44%; width:78%; left:11%;
+  border-radius:50% 50% 20% 20% / 60% 60% 10% 10%;
+  animation-delay:calc(var(--sd,4.5s) * -.6) }
+@keyframes seg{ from{ transform:rotate(-5deg) } to{ transform:rotate(6deg) } }
+.weeds.back .weed{ opacity:.55 }
+
+/* ---------- seahorse (a dawn secret) ---------- */
+.seahorse{
+  position:absolute; left:22.8%; bottom:13%; width:30px; height:78px;
+  opacity:calc(var(--dawn,0) * .95); transform-origin:50% 92%;
+  animation:shsway 5s ease-in-out infinite alternate;
+}
+@keyframes shsway{ from{ transform:rotate(5deg) } to{ transform:rotate(-4deg) } }
+.sh-body{
+  position:absolute; left:3px; bottom:16px; width:23px; height:37px;
+  border-radius:50% 50% 45% 45% / 65% 65% 40% 40%;
+  background:linear-gradient(155deg,#eba36f,#b96b4a 80%);
+}
+.sh-head{
+  position:absolute; top:14px; left:5px; width:18px; height:17px;
+  border-radius:55% 45% 50% 50%;
+  background:linear-gradient(155deg,#eba36f,#b96b4a 85%);
+}
+.sh-snout{
+  position:absolute; top:19px; left:-2px; width:12px; height:5px;
+  border-radius:3px; background:#c98a63; transform:rotate(-16deg);
+}
+.sh-eye{ position:absolute; top:20px; left:9px; width:3px; height:3px; background:#2b1d16; border-radius:50% }
+.sh-fin{
+  position:absolute; top:30px; left:-1px; width:11px; height:16px;
+  background:#d99a6c; border-radius:60% 10% 60% 10%; opacity:.85;
+  transform-origin:80% 50%;
+  animation:shfin .5s ease-in-out infinite alternate;
+}
+@keyframes shfin{ from{ transform:rotate(-12deg) } to{ transform:rotate(14deg) } }
+.sh-tail{ position:absolute; bottom:0; left:9px; width:16px; height:26px }
+.sh-tail i{ position:absolute; left:0; width:14px; height:14px; border:3px solid #c97d52; border-radius:50% }
+.sh-tail i:nth-child(1){ bottom:0 }
+.sh-tail i:nth-child(2){ bottom:10px; left:4px; width:11px; height:11px }
+.sh-tail i:nth-child(3){ bottom:19px; left:7px; width:8px; height:8px }
+
+/* ---------- ground: sand, dunes, rocks, caustics ---------- */
+.ground{ position:absolute; inset:0; z-index:5; pointer-events:none }
+.sand{
+  position:absolute; left:-4%; right:-4%; bottom:-2%; height:17%;
+  background:linear-gradient(180deg, var(--sand-1), var(--sand-2) 72%);
+  border-radius:45% 30% 0 0 / 26px 18px 0 0;
+}
+.sand::after{
+  content:""; position:absolute; inset:0; opacity:.5;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12px 18px, rgba(255,255,255,.25) 50%, transparent 51%),
+    radial-gradient(1px 1px at 34px 8px, rgba(255,255,255,.18) 50%, transparent 51%),
+    radial-gradient(2px 2px at 52px 26px, rgba(0,0,0,.25) 50%, transparent 51%);
+  background-size:64px 36px;
+}
+.dune{ position:absolute; background:var(--dune-c) }
+.dune.d1{ left:-15%; width:130%; bottom:9%; height:10%; border-radius:100% 100% 0 0 / 200px 130px 0 0 }
+.dune.d2{ left:-8%;  width:118%; bottom:12.5%; height:7%; border-radius:100% 100% 0 0 / 150px 90px 0 0; opacity:.85 }
+.rock{
+  position:absolute;
+  background:radial-gradient(65% 75% at 32% 25%, var(--rock-a) 0%, var(--rock-b) 55%, var(--rock-c) 100%);
+}
+.rock.r1{ left:6%;      bottom:13%;   width:190px; height:90px; border-radius:48% 52% 40% 60% / 60% 55% 45% 40% }
+.rock.r2{ left:13%;     bottom:15%;   width:110px; height:56px; border-radius:55% 45% 50% 50% / 55% 60% 40% 45%; opacity:.9 }
+.rock.r3{ right:7%;     bottom:12.5%; width:230px; height:100px; border-radius:55% 45% 60% 40% / 55% 60% 40% 45% }
+.rock.r4{ right:16%;   bottom:14.5%; width:90px;  height:48px;  border-radius:45% 55% 45% 55% / 60% 50% 50% 40%; opacity:.92 }
+.caustics{
+  position:absolute; left:-10%; right:-10%; bottom:0; height:34%;
+  opacity:var(--caus,.4); mix-blend-mode:screen;
+  background:
+    radial-gradient(38% 26% at 22% 40%, rgba(255,255,255,.22), transparent 70%),
+    radial-gradient(30% 22% at 68% 60%, rgba(255,255,255,.16), transparent 70%),
+    radial-gradient(24% 18% at 44% 78%, rgba(255,255,255,.18), transparent 70%),
+    radial-gradient(28% 20% at 88% 30%, rgba(255,255,255,.14), transparent 70%);
+  background-size:46% 50%, 38% 44%, 34% 38%, 42% 46%;
+  animation:caus 17s ease-in-out infinite alternate;
+}
+@keyframes caus{
+  from{ background-position:0% 0%, 100% 100%, 50% 60%, 20% 30% }
+  to  { background-position:60% 30%, 30% 80%, 80% 20%, 90% 70% }
+}
+
+/* ---------- fish shadows on the sand ---------- */
+#shadows{ position:absolute; inset:0; z-index:6; pointer-events:none }
+.fshadow{
+  position:absolute; left:0; top:0;
+  background:radial-gradient(50% 50% at 50% 50%, rgba(2,12,20,.5), rgba(2,12,20,0) 72%);
+  will-change:transform, opacity;
+}
+
+/* ---------- jellyfish (they follow the moon) ---------- */
+#jellies{ position:absolute; inset:0; z-index:6; opacity:var(--night,0); pointer-events:none }
+.jelly{
+  position:absolute; top:0;
+  width:calc(46px * var(--js,1)); height:calc(60px * var(--js,1));
+  animation:jrise var(--jd,85s) linear infinite;
+}
+@keyframes jrise{
+  0%  { transform:translate3d(0,105vh,0) }
+  50% { transform:translate3d(6vw,-40vh,0) }
+  100%{ transform:translate3d(-2vw,-80vh,0) }
+}
+.jelly .bell{
+  position:absolute; top:0; left:0; right:0; height:58%;
+  border-radius:50% 50% 46% 46% / 68% 68% 32% 32%;
+  background:radial-gradient(60% 80% at 40% 25%,
+    rgba(190,240,255,.85), rgba(120,190,235,.35) 60%, rgba(90,150,220,.18));
+  box-shadow:0 0 24px 4px rgba(140,220,255,.35), inset 0 -8px 14px rgba(255,255,255,.25);
+  transform-origin:50% 100%;
+  animation:pulse 3.2s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{ transform:scale(1,1) }
+  50%    { transform:scale(1.12,.88) translateY(6%) }
+}
+.jelly .tentacles{
+  position:absolute; top:52%; left:6%; right:6%; height:62%;
+  display:flex; justify-content:space-between;
+}
+.jelly .tentacles i{
+  width:3px; height:100%; border-radius:3px;
+  background:linear-gradient(180deg, rgba(170,225,255,.6), rgba(140,200,255,0));
+  transform-origin:top;
+  animation:tent 3.4s ease-in-out infinite alternate;
+}
+.jelly .tentacles i:nth-child(2){ animation-delay:-.55s; height:88% }
+.jelly .tentacles i:nth-child(3){ animation-delay:-1.1s;  height:96% }
+.jelly .tentacles i:nth-child(4){ animation-delay:-1.65s; height:84% }
+.jelly .tentacles i:nth-child(5){ animation-delay:-2.2s;  height:92% }
+@keyframes tent{ from{ transform:rotate(7deg) } to{ transform:rotate(-7deg) } }
+
+/* ---------- fish ---------- */
+#fish{ position:absolute; inset:0; z-index:7; pointer-events:none; will-change:transform }
+.fish{
+  position:absolute; left:0; top:0; will-change:transform;
+  filter:blur(var(--bl,0px)) brightness(var(--amb,1));
+}
+.f-def  { width:calc(88px * var(--s,1)); height:calc(46px * var(--s,1)) }
+.f-plump{ width:calc(86px * var(--s,1)); height:calc(54px * var(--s,1)) }
+.f-long { width:calc(98px * var(--s,1)); height:calc(38px * var(--s,1)) }
+.f-tall { width:calc(60px * var(--s,1)); height:calc(74px * var(--s,1)) }
+.f-tiny { width:calc(38px * var(--s,1)); height:calc(19px * var(--s,1)) }
+.f-puff { width:calc(64px * var(--s,1)); height:calc(54px * var(--s,1)) }
+.f-ray  { width:calc(132px * var(--s,1)); height:calc(66px * var(--s,1)) }
+.f-gup  { width:calc(42px * var(--s,1)); height:calc(22px * var(--s,1)) }
+
+.fish .body{
+  position:absolute; inset:0; overflow:hidden;
+  border-radius:62% 44% 44% 62% / 60% 55% 45% 40%;
+  background:radial-gradient(120% 130% at 30% 18%, var(--c2) 0%, var(--c1) 55%), var(--c1);
+}
+.f-plump .body{ border-radius:52% 48% 48% 52% / 62% 58% 42% 38% }
+.f-long  .body{ border-radius:58% 42% 40% 60% / 55% 50% 50% 45% }
+.f-tall  .body{ border-radius:50% 50% 50% 50% / 42% 42% 58% 58% }
+.f-tiny  .body{ border-radius:60% 40% 40% 60% / 55% 55% 45% 45% }
+.f-puff  .body{ border-radius:50% 50% 50% 50% / 58% 58% 42% 42%; scale:calc(1 + var(--puff,0) * .7) }
+.f-puff  .body::after{
+  content:""; position:absolute; inset:0;
+  background:
+    radial-gradient(14% 18% at 30% 40%, rgba(0,0,0,.18) 45%, transparent 50%),
+    radial-gradient(10% 14% at 55% 60%, rgba(0,0,0,.15) 45%, transparent 50%),
+    radial-gradient(12% 16% at 42% 70%, rgba(0,0,0,.15) 45%, transparent 50%);
+}
+.f-ray .body{
+  border-radius:50% 50% 46% 46% / 82% 82% 16% 16%;
+  background:radial-gradient(120% 160% at 35% 10%, var(--c2) 0%, var(--c1) 48%), var(--c1);
+}
+.f-ray .body::after{
+  content:""; position:absolute; inset:0;
+  background:
+    radial-gradient(6% 10% at 30% 30%, rgba(255,255,255,.75) 45%, transparent 50%),
+    radial-gradient(5% 8% at 45% 46%, rgba(255,255,255,.6) 45%, transparent 50%),
+    radial-gradient(6% 10% at 58% 28%, rgba(255,255,255,.65) 45%, transparent 50%),
+    radial-gradient(5% 8% at 40% 62%, rgba(255,255,255,.5) 45%, transparent 50%),
+    radial-gradient(4% 7% at 66% 52%, rgba(255,255,255,.5) 45%, transparent 50%);
+}
+.f-gup .body{ border-radius:58% 42% 42% 58% / 60% 55% 45% 40% }
+.fish .spikes{ display:none }
+.f-puff .spikes{
+  display:block; position:absolute; inset:-32%; border-radius:50%;
+  background:repeating-conic-gradient(from 3deg, var(--ct) 0deg 5deg, transparent 5deg 18deg);
+  -webkit-mask:radial-gradient(circle, transparent 54%, #000 62%, #000 82%, transparent 90%);
+          mask:radial-gradient(circle, transparent 54%, #000 62%, #000 82%, transparent 90%);
+  opacity:var(--puff,0);
+  scale:calc(1 + var(--puff,0) * .7);
+}
+
+.fish .stripe{ position:absolute; top:-2%; height:104%; width:13%; background:var(--c3); opacity:.9 }
+.fish .s1{ left:24%; transform:skewX(-6deg) }
+.fish .s2{ left:44%; transform:skewX(-6deg); width:9%; opacity:.75 }
+.f-tall .stripe{ width:16%; top:-4%; height:108% }
+.f-tiny .stripe{
+  top:34%; height:26%; width:64%; left:16%; opacity:1; border-radius:2px;
+  background:linear-gradient(90deg, var(--c3) 30%, transparent);
+}
+.f-puff .stripe{ display:none }
+.f-ray .stripe, .f-gup .stripe{ display:none }
+.f-tiny .s2{ display:none }
+body.night .f-tiny .stripe{ box-shadow:0 0 10px 2px var(--c3) }
+
+.fish .shade{
+  position:absolute; inset:0; border-radius:inherit;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,0) 42%),
+    linear-gradient(0deg, rgba(3,16,28,.42), rgba(3,16,28,0) 58%);
+}
+.fish .shine{
+  position:absolute; inset:0;
+  background:radial-gradient(70% 55% at 32% 20%, rgba(255,255,255,.45), rgba(255,255,255,0) 65%);
+}
+body.night .fish .body{ box-shadow:0 0 16px rgba(110,200,255,.16) }
+
+.fish .tail{
+  position:absolute; left:-30%; top:18%; width:42%; height:64%;
+  background:var(--ct); clip-path:polygon(100% 50%, 0 6%, 26% 50%, 0 94%);
+  transform-origin:100% 50%;
+  animation:wag var(--wag,.55s) ease-in-out infinite alternate;
+}
+.f-plump .tail{ top:26%; height:48% }
+.f-tall .tail{ left:-22%; width:34%; height:34%; top:33% }
+.f-tiny .tail{ left:-26%; width:36%; height:56%; top:22% }
+.f-puff  .tail{ left:-18%; width:26%; height:38%; top:31%; scale:calc(1 - var(--puff,0) * .5) }
+.f-ray   .tail{ left:-46%; width:52%; height:7%; top:47%; border-radius:4px;
+  clip-path:polygon(100% 30%, 100% 70%, 0 44%, 0 56%);
+  background:linear-gradient(90deg, transparent, var(--ct) 55%) }
+.f-gup   .tail{ left:-52%; width:58%; height:84%; top:8%;
+  clip-path:polygon(100% 50%, 4% 0, 34% 50%, 4% 100%) }
+@keyframes wag{ from{ transform:rotate(14deg) } to{ transform:rotate(-14deg) } }
+
+.fish .fin.d{
+  position:absolute; top:-16%; left:32%; width:36%; height:30%;
+  background:var(--ct); clip-path:polygon(0 100%, 46% 0, 100% 92%);
+  transform-origin:50% 100%;
+  animation:flut var(--wag,.55s) ease-in-out infinite alternate-reverse; opacity:.95;
+}
+.f-tall .fin.d{ top:-34%; height:52%; left:26%; width:48%; clip-path:polygon(0 100%, 60% 0, 100% 96%) }
+.f-long .fin.d{ top:-12%; left:40%; width:30%; height:24% }
+.f-tiny .fin.d{ display:none }
+.f-puff  .fin.d{ top:-8%; left:38%; width:24%; height:14%; clip-path:polygon(0 100%, 50% 0, 100% 100%) }
+.f-gup   .fin.d{ top:-14%; left:36%; width:26%; height:20%; clip-path:polygon(0 100%, 50% 0, 100% 100%) }
+.f-ray   .fin.d{
+  top:-30%; left:10%; width:74%; height:52%;
+  clip-path:polygon(0 100%, 48% 0, 100% 100%);
+  transform-origin:50% 100%; opacity:.96;
+  animation:rayflap var(--wag,.55s) ease-in-out infinite alternate-reverse;
+}
+@keyframes rayflap{ from{ transform:rotate(16deg) } to{ transform:rotate(-20deg) } }
+@keyframes flut{ from{ transform:rotate(6deg) } to{ transform:rotate(-6deg) } }
+
+.fish .fin.a{
+  display:none; position:absolute; bottom:-26%; left:26%; width:42%; height:44%;
+  background:var(--ct); clip-path:polygon(0 4%, 58% 100%, 100% 0%);
+  transform-origin:50% 0%;
+  animation:flut var(--wag,.55s) ease-in-out infinite alternate; opacity:.95;
+}
+.f-tall .fin.a{ display:block }
+.f-ray .fin.a{
+  display:block; bottom:-30%; left:10%; width:74%; height:52%;
+  clip-path:polygon(0 0, 48% 100%, 100% 0);
+  transform-origin:50% 0%; opacity:.96;
+  animation:rayflap var(--wag,.55s) ease-in-out infinite alternate;
+}
+
+.fish .fin.p{
+  position:absolute; left:34%; top:58%; width:24%; height:20%;
+  background:var(--ct); border-radius:60% 30% 60% 30%; opacity:.85; z-index:3;
+  transform-origin:30% 20%;
+  animation:flut2 var(--wag,.55s) ease-in-out infinite alternate;
+}
+.f-tiny .fin.p{ left:38%; top:54%; width:22%; height:22% }
+@keyframes flut2{ from{ transform:rotate(10deg) } to{ transform:rotate(-14deg) } }
+
+.fish .eye{
+  position:absolute; right:8%; top:24%; width:15%; height:24%;
+  background:#fdfdfd; border-radius:50%; z-index:4;
+}
+.fish .eye i{
+  position:absolute; right:12%; top:28%; width:52%; height:48%;
+  background:#101418; border-radius:50%;
+  animation:blink 7s infinite;
+}
+.f-tall .eye{ top:30%; right:10% }
+.f-tiny .eye{ top:22%; right:6%; width:17%; height:30% }
+.f-puff  .eye{ top:22%; right:14%; width:20%; height:28%; scale:calc(1 + var(--puff,0) * .55) }
+.f-ray   .eye{ top:34%; right:5%; width:9%; height:15% }
+.f-gup   .eye{ top:20%; right:5%; width:18%; height:30% }
+@keyframes blink{ 0%,92%,100%{ transform:scaleY(1) } 95%{ transform:scaleY(.1) } }
+
+/* ---------- effects: bubbles, flakes, plops, rain rings ---------- */
+#fx{ position:absolute; inset:0; z-index:9; pointer-events:none }
+.bubble{
+  position:absolute; border-radius:50%;
+  background:radial-gradient(35% 35% at 32% 30%,
+    rgba(255,255,255,.9), rgba(255,255,255,.12) 55%, rgba(255,255,255,0) 70%);
+  border:1px solid rgba(255,255,255,.25);
+  animation:rise var(--dur,6s) linear forwards;
+}
+@keyframes rise{
+  0%  { transform:translate3d(0,0,0) scale(.6); opacity:0 }
+  10% { opacity:.9 }
+  90% { opacity:.9 }
+  100%{ transform:translate3d(var(--sw,12px), var(--rise,-100vh), 0) scale(1.15); opacity:0 }
+}
+.flake{
+  position:absolute; width:6px; height:6px;
+  background:#d8b271; border-radius:1px;
+  box-shadow:0 0 4px rgba(255,220,150,.4);
+}
+.plop{
+  position:absolute; width:70px; height:70px; border-radius:50%;
+  border:2px solid rgba(255,255,255,.5);
+  transform:translate(-50%,-50%) scale(.08);
+  animation:plop .6s ease-out forwards;
+}
+@keyframes plop{ to{ transform:translate(-50%,-50%) scale(1); opacity:0 } }
+.rip{
+  position:absolute; width:26px; height:9px; border-radius:50%;
+  border:1px solid rgba(220,240,255,.4);
+  transform:translate(-50%,-50%) scale(.15); opacity:.7;
+  animation:rip 1.1s ease-out forwards;
+}
+@keyframes rip{ to{ transform:translate(-50%,-50%) scale(1); opacity:0 } }
+
+/* ---------- species label ---------- */
+#fishLabel{
+  position:absolute; left:0; top:0; z-index:9; pointer-events:none;
+  padding:3px 9px; border-radius:9px; white-space:nowrap;
+  background:rgba(6,20,32,.55); border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(4px);
+  font-size:11px; letter-spacing:.08em; color:rgba(230,245,255,.9);
+  opacity:0; transition:opacity .35s;
+}
+#fishLabel.show{ opacity:1 }
+
+/* ---------- surface, rain, vignette, lightning ---------- */
+.surface{
+  position:absolute; left:0; right:0; top:0; height:14%; z-index:10; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,calc(var(--sf,.2) * .9)), rgba(255,255,255,0) 85%);
+}
+.surface::before{
+  content:""; position:absolute; left:-50%; right:-50%; top:6px; height:10px;
+  background:repeating-linear-gradient(90deg,
+    transparent 0 26px, rgba(255,255,255,.20) 26px 34px, transparent 34px 60px);
+  filter:blur(2px); opacity:.8;
+  animation:shim calc(13s / (1 + var(--rain,0) * 2.2)) linear infinite;
+}
+@keyframes shim{ from{ transform:translateX(0) } to{ transform:translateX(60px) } }
+.rain{
+  position:absolute; left:0; right:0; top:0; height:16%; z-index:10; pointer-events:none;
+  opacity:var(--rain,0);
+  background-image:
+    radial-gradient(2px 13px at 30% 30%, rgba(215,240,255,.20) 98%, transparent),
+    radial-gradient(1.5px 10px at 70% 65%, rgba(215,240,255,.14) 98%, transparent);
+  background-size:37px 90px, 29px 70px;
+  -webkit-mask-image:linear-gradient(180deg, #000 20%, transparent 95%);
+          mask-image:linear-gradient(180deg, #000 20%, transparent 95%);
+  animation:rainfall calc(.9s - var(--rain,0) * .4s) linear infinite;
+}
+@keyframes rainfall{ from{ background-position:0 0, 0 0 } to{ background-position:0 90px, 0 70px } }
+.vignette{
+  position:absolute; inset:0; z-index:11; pointer-events:none;
+  background:radial-gradient(120% 95% at 50% 42%, transparent 55%, rgba(2,10,18,.55) 100%);
+}
+#flash{
+  position:absolute; inset:0; z-index:12; pointer-events:none;
+  background:#eaf6ff; opacity:0; mix-blend-mode:screen;
+}
+
+/* ---------- corals (reef & lagoon jewellery) ---------- */
+#corals{ position:absolute; inset:0; z-index:5; pointer-events:none }
+.coral{ position:absolute; transform-origin:50% 100%; animation:corsway 7s ease-in-out infinite alternate }
+@keyframes corsway{ from{ transform:rotate(-1.6deg) } to{ transform:rotate(1.6deg) } }
+.coral.fan{ height:70px }
+.coral.fan .stem{ position:absolute; left:50%; bottom:0; width:6px; height:18px; margin-left:-3px;
+  background:#6d4a3c; border-radius:3px }
+.coral.fan .fanb{ position:absolute; left:0; bottom:16px; width:100%; height:56px;
+  border-radius:50% 50% 0 0 / 100% 100% 0 0;
+  background:repeating-conic-gradient(from 230deg at 50% 100%, var(--cc) 0deg 9deg, rgba(255,255,255,.18) 9deg 18deg);
+  opacity:.92 }
+.coral.tube{ display:flex; align-items:flex-end; gap:3px; height:46px }
+.coral.tube i{ width:9px; border-radius:5px 5px 3px 3px;
+  background:linear-gradient(180deg, var(--cc), rgba(20,10,20,.35));
+  box-shadow:inset 0 3px 3px rgba(255,255,255,.25) }
+.coral.brain{ width:66px; height:34px; border-radius:50% 50% 46% 46% / 72% 72% 28% 28%;
+  background:radial-gradient(65% 95% at 42% 28%, var(--cc), rgba(30,10,25,.4) 92%);
+  box-shadow:inset 0 -8px 12px rgba(0,0,0,.35), inset 0 4px 6px rgba(255,255,255,.2) }
+.coral.branch{ width:70px; height:56px }
+.coral.branch i{ position:absolute; bottom:0; width:8px; border-radius:4px; transform-origin:50% 100%;
+  background:linear-gradient(180deg, var(--cc), rgba(20,10,25,.35));
+  box-shadow:inset 0 3px 3px rgba(255,255,255,.22) }
+
+/* ---------- crab (a bottom-dwelling neighbour) ---------- */
+#crabLayer{ position:absolute; inset:0; z-index:5; pointer-events:none }
+.crab{
+  position:absolute; left:0; top:0; width:96px; height:60px;
+  opacity:0; transition:opacity 1.5s; will-change:transform;
+}
+.crab.paused .cr-legs i{ animation-play-state:paused }
+.cr-shadow{
+  position:absolute; left:10px; top:46px; width:76px; height:14px; border-radius:50%;
+  background:radial-gradient(50% 50% at 50% 50%, rgba(2,12,20,.45), rgba(2,12,20,0) 72%);
+}
+.cr-body{
+  position:absolute; left:20px; top:16px; width:56px; height:30px;
+  border-radius:50% 50% 46% 46% / 62% 62% 40% 40%;
+  background:radial-gradient(75% 120% at 35% 20%, #e86a3c, #b3461f 70%);
+  box-shadow:inset 0 -6px 8px rgba(0,0,0,.25);
+}
+.cr-legs{ position:absolute; left:16px; top:36px; width:64px; height:18px }
+.cr-legs i{
+  position:absolute; top:0; width:4px; height:16px; border-radius:2px;
+  background:#c25224; transform-origin:50% 0;
+  animation:crleg .16s ease-in-out infinite alternate;
+}
+.cr-legs i:nth-child(1){ left:0 }   .cr-legs i:nth-child(2){ left:12px }
+.cr-legs i:nth-child(3){ left:24px } .cr-legs i:nth-child(4){ left:40px }
+.cr-legs i:nth-child(5){ left:52px } .cr-legs i:nth-child(6){ left:64px }
+.cr-legs i:nth-child(even){ animation-delay:-.08s }
+@keyframes crleg{ from{ transform:rotate(16deg) } to{ transform:rotate(-16deg) } }
+.cr-claw{
+  position:absolute; top:8px; width:22px; height:16px; background:#d95f30;
+  border-radius:55% 45% 50% 50% / 65% 65% 35% 35%;
+  transform-origin:80% 80%;
+  animation:crclaw 7s ease-in-out infinite;
+}
+.cr-claw.l{ left:2px;  --cr:-24deg }
+.cr-claw.r{ right:2px; --cr:24deg }
+@keyframes crclaw{
+  0%,72%,100%{ transform:rotate(var(--cr,0deg)) }
+  80%        { transform:rotate(calc(var(--cr,0deg) - 30deg)) }
+}
+.cr-eye{
+  position:absolute; top:4px; width:3px; height:14px;
+  background:#b3461f; border-radius:2px;
+  animation:creye 2.2s ease-in-out infinite alternate;
+}
+.cr-eye.l{ left:38px } .cr-eye.r{ left:55px }
+.cr-eye::after{
+  content:""; position:absolute; top:-1px; left:-1.5px;
+  width:6px; height:6px; background:#1a0f0a; border-radius:50%;
+}
+@keyframes creye{ from{ transform:rotate(7deg) } to{ transform:rotate(-7deg) } }
+
+/* ---------- fish census ---------- */
+#census{
+  position:absolute; right:18px; bottom:70px; z-index:40;
+  display:flex; align-items:center; gap:2px;
+  background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.22);
+  border-radius:999px; padding:3px 6px; backdrop-filter:blur(6px);
+  transition:opacity 2.5s;
+}
+#census .cbtn{
+  width:26px; height:26px; border-radius:50%; border:none; padding:0;
+  background:transparent; color:rgba(255,255,255,.8);
+  font-size:15px; line-height:1; cursor:none;
+  transition:background .3s, transform .3s;
+}
+#census .cbtn:hover{ background:rgba(255,255,255,.16) }
+#census .cbtn:active{ transform:scale(.9) }
+#fishCount{
+  min-width:2ch; text-align:center; font-size:11px; letter-spacing:.1em;
+  color:rgba(240,250,255,.7); padding:0 3px;
+}
+body.idle #census{ opacity:.08 }
+
+/* ---------- hud ---------- */
+.hud{
+  position:absolute; z-index:30; pointer-events:none;
+  color:rgba(240,250,255,.55); text-shadow:0 1px 8px rgba(0,20,40,.8);
+  font-size:11px; line-height:1.7; letter-spacing:.14em; text-transform:uppercase;
+  transition:opacity 2.5s;
+}
+#hudL{ left:18px; bottom:16px }
+#hudL .sub{ opacity:.55; font-size:10px }
+#moonline{ text-transform:none; letter-spacing:.06em }
+#haiku{
+  font-style:italic; text-transform:none; letter-spacing:.04em;
+  opacity:.55; max-width:34ch; font-size:11px;
+}
+#hudC{
+  left:50%; bottom:16px; transform:translateX(-50%);
+  text-align:center; opacity:.5; font-size:10px;
+}
+#timeBtn,#soundBtn,#themeBtn{
+  position:absolute; z-index:40;
+  width:38px; height:38px; border-radius:50%; padding:0;
+  font-size:16px; line-height:1; color:rgba(255,255,255,.75);
+  background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(6px);
+  transition:opacity 2.5s, background .3s, transform .3s;
+}
+#timeBtn{ right:18px; bottom:18px } #soundBtn{ right:64px; bottom:18px } #themeBtn{ right:110px; bottom:18px }
+#timeBtn:hover,#soundBtn:hover,#themeBtn:hover{ background:rgba(255,255,255,.16) }
+#timeBtn:active,#soundBtn:active,#themeBtn:active{ transform:scale(.92) }
+#soundBtn{ text-decoration:line-through }
+#soundBtn.on{ text-decoration:none; color:rgba(255,255,255,.95); text-shadow:0 0 10px rgba(160,230,255,.8) }
+body.idle .hud, body.idle #timeBtn, body.idle #soundBtn, body.idle #themeBtn, body.idle #census{ opacity:.08 }
+body.idle #cursor{ opacity:0 !important }
+
+/* ---------- cursor ring ---------- */
+#cursor{
+  position:fixed; left:0; top:0; width:14px; height:14px; border-radius:50%;
+  z-index:50; pointer-events:none; opacity:0; transition:opacity .4s;
+  border:1.5px solid rgba(200,240,255,.8);
+  box-shadow:0 0 12px rgba(160,230,255,.5), inset 0 0 6px rgba(200,240,255,.35);
+  transform:translate(-50%,-50%) scale(var(--cs,1));
+}
+
+@media (prefers-reduced-motion: reduce){
+  .ray,.mote,.weed .seg,.jelly .bell,.jelly .tentacles i,.surface::before,.caustics,.rain{
+    animation-duration:60s;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div class="orb" id="orb"></div>
+  <div id="whale"><div class="whale" id="whaleBody">
+    <div class="wbody"></div><div class="wtail"></div><div class="wpfin"></div>
+  </div></div>
+  <div class="rays" id="rays"></div>
+  <div class="motes" id="motes"></div>
+  <div class="weeds back" id="weedsBack"></div>
+  <div class="ground">
+    <div class="sand"></div>
+    <div class="dune d1"></div>
+    <div class="dune d2"></div>
+    <div class="rock r1"></div>
+    <div class="rock r2"></div>
+    <div class="rock r3"></div>
+    <div class="rock r4"></div>
+    <div class="caustics"></div>
+  </div>
+  <div id="corals"></div>
+  <div id="crabLayer"></div>
+  <div id="shadows">
+    <div class="fshadow" id="wshadow" style="width:560px;height:90px;opacity:0"></div>
+  </div>
+  <div id="jellies"></div>
+  <div id="fish"></div>
+  <div class="weeds front" id="weedsFront"></div>
+  <div id="fx"></div>
+  <div id="fishLabel"></div>
+  <div class="surface"></div>
+  <div class="rain"></div>
+  <div class="vignette"></div>
+  <div id="flash"></div>
+
+  <div class="hud" id="hudL">
+    <span id="phase">…</span> · <span id="clock"></span><br>
+    <span id="moonline" class="sub">☾</span><br>
+    <span id="haiku"></span><br>
+    <span class="sub">T — turn the tide · R — real time · S — sound · E — environment · +/− — fish</span>
+  </div>
+  <div class="hud" id="hudC">drift slowly and they gather · flick and they scatter · click to feed · press and hold for bubbles</div>
+  <button id="timeBtn" title="shift time of day (T)">☾</button>
+  <button id="soundBtn" title="ambient sound (S)">♪</button>
+  <button id="themeBtn" title="environment (E)">🌺</button>
+  <div id="census">
+    <button class="cbtn" id="fishMinus" title="fewer fish (−)">−</button>
+    <span id="fishCount">14</span>
+    <button class="cbtn" id="fishPlus" title="more fish (+)">+</button>
+  </div>
+</div>
+<div id="cursor"></div>
+
+<noscript><div style="position:fixed;inset:0;display:grid;place-items:center;color:#9cc;letter-spacing:.2em">the fish need javascript to swim</div></noscript>
+
+<script>
+(() => {
+"use strict";
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[(Math.random() * a.length) | 0];
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const wrapPI = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+
+let VW = innerWidth, VH = innerHeight;
+addEventListener('resize', () => { VW = innerWidth; VH = innerHeight; });
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sandY = () => VH * .84;
+
+const stage = $('#stage'), fx = $('#fx');
+const raysEl = $('#rays'), motesEl = $('#motes');
+const wBackEl = $('#weedsBack'), wFrontEl = $('#weedsFront'), fishEl = $('#fish');
+const orbEl = $('#orb'), cursorEl = $('#cursor');
+const jelliesEl = $('#jellies'), shadowsEl = $('#shadows');
+const whaleEl = $('#whaleBody'), wshadowEl = $('#wshadow');
+const clockEl = $('#clock'), phaseEl = $('#phase'), moonEl = $('#moonline');
+const haikuEl = $('#haiku'), fishLabel = $('#fishLabel');
+const timeBtn = $('#timeBtn'), soundBtn = $('#soundBtn'), flashEl = $('#flash');
+const fishCountEl = $('#fishCount'), fishPlus = $('#fishPlus'), fishMinus = $('#fishMinus');
+const crabLayerEl = $('#crabLayer');
+const themeBtn = $('#themeBtn'), coralsEl = $('#corals');
+
+/* ---------- time of day ---------- */
+const STOPS = [
+  { h: 0,    top: [10, 32, 50],   bot: [3, 10, 17],  orb: [191, 227, 255], ray: .10, night: 1,   caus: .06, sf: .09 },
+  { h: 4.6,  top: [16, 32, 56],   bot: [3, 10, 17],  orb: [200, 220, 255], ray: .10, night: 1,   caus: .06, sf: .09 },
+  { h: 6.3,  top: [168, 110, 140],bot: [18, 48, 70],orb: [255, 186, 140], ray: .30, night: .35, caus: .20, sf: .15 },
+  { h: 9,    top: [62, 182, 214], bot: [10, 76, 104],orb: [255, 246, 216], ray: .55, night: 0,   caus: .50, sf: .20 },
+  { h: 15.5, top: [72, 180, 206], bot: [9, 68, 96],  orb: [255, 242, 214], ray: .50, night: 0,   caus: .44, sf: .19 },
+  { h: 18.8, top: [214, 122, 84], bot: [33, 52, 80], orb: [255, 157, 92],  ray: .36, night: .45, caus: .24, sf: .15 },
+  { h: 21,   top: [10, 32, 50],   bot: [3, 10, 17],  orb: [191, 227, 255], ray: .10, night: 1,   caus: .06, sf: .09 },
+  { h: 24,   top: [10, 32, 50],   bot: [3, 10, 17],  orb: [191, 227, 255], ray: .10, night: 1,   caus: .06, sf: .09 },
+];
+
+let timeOffset = 0; // hours added to real time
+const nowT = () => {
+  const d = new Date(Date.now() + timeOffset * 3600e3);
+  const t = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+  return ((t % 24) + 24) % 24;
+};
+
+function phaseName(t) {
+  if (t < 4.5) return 'deep night';
+  if (t < 6.2) return 'first light';
+  if (t < 7.2) return 'sunrise';
+  if (t < 11) return 'morning';
+  if (t < 14.5) return 'midday';
+  if (t < 17) return 'afternoon';
+  if (t < 19) return 'golden hour';
+  if (t < 20.5) return 'dusk';
+  if (t < 22) return 'nightfall';
+  return 'deep night';
+}
+
+const HAIKU = {
+  'deep night':   'the moon leans in — silver coins on the sand',
+  'first light':  'somewhere beyond the glass, the water remembers stars',
+  'sunrise':      'one bar of rose light pours itself into the tide',
+  'morning':      'small silver decisions, everywhere at once',
+  'midday':       'the sun, full-throated — even the kelp stands up straight',
+  'afternoon':    'light lies down in layers on the quiet sand',
+  'golden hour':  'everything the light touches, it forgives',
+  'dusk':         'the day exhales; blue settles like dust',
+  'nightfall':    'first the jellies, then the dark, then the humming',
+};
+
+/* ---------- the moon ---------- */
+function moonPhase(d = new Date()) {
+  const synodic = 29.53058867;
+  const ref = Date.UTC(2000, 0, 6, 18, 14); // a known new moon
+  const days = (d.getTime() - ref) / 86400000;
+  const p = ((days / synodic) % 1 + 1) % 1; // 0 new .. .5 full
+  return { phase: p, illum: (1 - Math.cos(2 * Math.PI * p)) / 2 };
+}
+function moonName(p) {
+  if (p < .03 || p > .97) return 'new moon';
+  if (p < .22) return 'waxing crescent';
+  if (p < .28) return 'first quarter';
+  if (p < .47) return 'waxing gibbous';
+  if (p < .53) return 'full moon';
+  if (p < .72) return 'waning gibbous';
+  if (p < .78) return 'last quarter';
+  return 'waning crescent';
+}
+
+/* ---------- weather ---------- */
+const weather = {
+  state: 'clear', rain: 0, storm: 0, tRain: 0, tStorm: 0,
+  until: performance.now() + rand(160, 380) * 1000,
+  flashAt: performance.now() + 8000,
+};
+let worldNight = 0;
+
+/* ---------- audio (all synthesized, opt-in) ---------- */
+const audio = { ctx: null, master: null, rainG: null, noise: null, on: false };
+let lastPlip = 0;
+
+function initAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AC();
+  const master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+  const len = ctx.sampleRate * 2;
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  let lastV = 0;
+  for (let i = 0; i < len; i++) {
+    const w = Math.random() * 2 - 1;
+    lastV = (lastV + .02 * w) / 1.02;
+    d[i] = lastV * 3.5;
+  }
+  audio.noise = buf;
+  // deep water hum, slowly swelling
+  const humSrc = ctx.createBufferSource(); humSrc.buffer = buf; humSrc.loop = true;
+  const humF = ctx.createBiquadFilter(); humF.type = 'lowpass'; humF.frequency.value = 240; humF.Q.value = .6;
+  const humG = ctx.createGain(); humG.gain.value = .5;
+  humSrc.connect(humF); humF.connect(humG); humG.connect(master); humSrc.start();
+  const lfo = ctx.createOscillator(); lfo.frequency.value = .07;
+  const lfoG = ctx.createGain(); lfoG.gain.value = 70;
+  lfo.connect(lfoG); lfoG.connect(humF.frequency); lfo.start();
+  // faint high shimmer
+  const shSrc = ctx.createBufferSource(); shSrc.buffer = buf; shSrc.loop = true;
+  const shF = ctx.createBiquadFilter(); shF.type = 'bandpass'; shF.frequency.value = 2400; shF.Q.value = 3;
+  const shG = ctx.createGain(); shG.gain.value = .012;
+  shSrc.connect(shF); shF.connect(shG); shG.connect(master); shSrc.start();
+  // rain bed (gain driven by weather)
+  const rnSrc = ctx.createBufferSource(); rnSrc.buffer = buf; rnSrc.loop = true;
+  const rnF = ctx.createBiquadFilter(); rnF.type = 'bandpass'; rnF.frequency.value = 1500; rnF.Q.value = .5;
+  const rainG = ctx.createGain(); rainG.gain.value = 0;
+  rnSrc.connect(rnF); rnF.connect(rainG); rainG.connect(master); rnSrc.start();
+  audio.ctx = ctx; audio.master = master; audio.rainG = rainG;
+}
+
+function toggleSound() {
+  if (!audio.ctx) initAudio();
+  if (audio.ctx.state === 'suspended') audio.ctx.resume();
+  audio.on = !audio.on;
+  audio.master.gain.setTargetAtTime(audio.on ? .9 : 0, audio.ctx.currentTime, .4);
+  soundBtn.classList.toggle('on', audio.on);
+  saveState();
+}
+
+function plip(x, low) {
+  if (!audio.on || !audio.ctx) return;
+  const t0 = audio.ctx.currentTime;
+  if (t0 - lastPlip < .09) return;
+  lastPlip = t0;
+  const o = audio.ctx.createOscillator(), g = audio.ctx.createGain();
+  const p = audio.ctx.createStereoPanner ? audio.ctx.createStereoPanner() : null;
+  o.type = 'sine';
+  const f0 = low ? 180 : 280 + Math.random() * 240;
+  o.frequency.setValueAtTime(f0, t0);
+  o.frequency.exponentialRampToValueAtTime(f0 * 2.3, t0 + .1);
+  g.gain.setValueAtTime(.0001, t0);
+  g.gain.exponentialRampToValueAtTime(.05, t0 + .015);
+  g.gain.exponentialRampToValueAtTime(.0001, t0 + .14);
+  let out = g;
+  if (p) { p.pan.value = clamp((x / VW) * 1.4 - .7, -.7, .7); g.connect(p); out = p; }
+  o.connect(g); out.connect(audio.master);
+  o.start(t0); o.stop(t0 + .16);
+}
+
+function whaleSong() {
+  if (!audio.on || !audio.ctx) return;
+  const c = audio.ctx, t0 = c.currentTime;
+  const o = c.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(175, t0);
+  o.frequency.exponentialRampToValueAtTime(62, t0 + 3.6);
+  const v = c.createOscillator(); v.frequency.value = 5;
+  const vg = c.createGain(); vg.gain.value = 5;
+  v.connect(vg); vg.connect(o.frequency);
+  const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 400;
+  const g = c.createGain();
+  g.gain.setValueAtTime(.0001, t0);
+  g.gain.exponentialRampToValueAtTime(.07, t0 + .8);
+  g.gain.exponentialRampToValueAtTime(.0001, t0 + 4.6);
+  o.connect(f); f.connect(g); g.connect(audio.master);
+  o.start(t0); v.start(t0); o.stop(t0 + 4.8); v.stop(t0 + 4.8);
+}
+
+function thunder() {
+  if (!audio.on || !audio.ctx || !audio.noise) return;
+  const c = audio.ctx, t0 = c.currentTime;
+  const s = c.createBufferSource(); s.buffer = audio.noise; s.playbackRate.value = .45;
+  const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 140;
+  const g = c.createGain();
+  g.gain.setValueAtTime(.22, t0);
+  g.gain.exponentialRampToValueAtTime(.0001, t0 + 1.8);
+  s.connect(f); f.connect(g); g.connect(audio.master);
+  s.start(t0); s.stop(t0 + 2);
+}
+
+function puffBlip() {
+  if (!audio.on || !audio.ctx) return;
+  const c = audio.ctx, t0 = c.currentTime;
+  const o = c.createOscillator(); o.type = 'triangle';
+  o.frequency.setValueAtTime(150, t0);
+  o.frequency.exponentialRampToValueAtTime(340, t0 + .12);
+  const g = c.createGain();
+  g.gain.setValueAtTime(.0001, t0);
+  g.gain.exponentialRampToValueAtTime(.05, t0 + .02);
+  g.gain.exponentialRampToValueAtTime(.0001, t0 + .16);
+  o.connect(g); g.connect(audio.master);
+  o.start(t0); o.stop(t0 + .18);
+}
+
+/* ---------- jellies follow the moon ---------- */
+let jellyCount = -1;
+function buildJellies(n) {
+  let h = '';
+  for (let i = 0; i < n; i++) {
+    h += `<div class="jelly" style="left:${rand(8, 88).toFixed(0)}%;--jd:${rand(70, 110).toFixed(0)}s;` +
+      `--js:${rand(.55, 1.1).toFixed(2)};animation-delay:${rand(-80, 0).toFixed(0)}s">` +
+      `<div class="bell"></div><div class="tentacles"><i></i><i></i><i></i><i></i><i></i></div></div>`;
+  }
+  jelliesEl.innerHTML = h;
+}
+
+/* ---------- the whale ---------- */
+const whale = {
+  active: false, el: whaleEl, sh: wshadowEl,
+  x: 0, y: 0, y0: 0, dir: 1, sc: 1, speed: 0, seed: 0,
+  nextAt: performance.now() + 90 * 1000, // first visit: 90 seconds in
+};
+function setHaiku(line) { haikuEl.textContent = line ?? HAIKU[lastPhase] ?? ''; }
+let lastPhase = '';
+
+function spawnWhale() {
+  const w = whale;
+  w.active = true;
+  w.dir = pick([-1, 1]);
+  w.sc = rand(.7, 1.15);
+  w.x = w.dir > 0 ? -420 : VW + 420;
+  w.y0 = VH * rand(.28, .5); w.y = w.y0;
+  w.speed = (VW + 900) / rand(40, 55);
+  w.seed = rand(0, 10);
+  w.el.style.opacity = 1;
+  w.sh.style.opacity = .12;
+  setHaiku('something enormous passes, politely');
+  if (audio.on) whaleSong();
+}
+function updateWhale(dt, t) {
+  const w = whale;
+  if (!w.active) {
+    if (performance.now() > w.nextAt) spawnWhale();
+    return;
+  }
+  w.x += w.dir * w.speed * dt;
+  w.y = w.y0 + Math.sin(t * .25 + w.seed) * 24;
+  w.el.style.transform = `translate3d(${(w.x - 260).toFixed(0)}px,${(w.y - 85).toFixed(0)}px,0) ` +
+    `scale(${(w.dir * w.sc).toFixed(2)},${w.sc.toFixed(2)})`;
+  w.sh.style.transform = `translate3d(${(w.x - 300).toFixed(0)}px,${(sandY() - 30).toFixed(0)}px,0)`;
+  // the little ones notice
+  for (const f of school) {
+    if (Math.abs(f.x - w.x) < 340 && Math.abs(f.y - w.y) < 200 && f.fear < .3) f.fear = .3;
+  }
+  if (w.dir > 0 ? w.x - 320 > VW + 200 : w.x + 320 < -200) {
+    w.active = false;
+    w.el.style.opacity = 0;
+    w.sh.style.opacity = 0;
+    w.nextAt = performance.now() + rand(8, 14) * 60e3;
+    setHaiku();
+  }
+}
+
+/* ---------- environments ---------- */
+const THEMES = [
+  { id: 'reef', name: 'coral reef', glyph: '🌺', haiku: 'the reef keeps its colors even in the dark',
+    tint: null, rayMul: 1, sfMul: 1,
+    weeds: { back: 7, front: 6, cols: ['#2f8f63', '#37a06b', '#26735b', '#3fae76', '#2c7f6f'], h: [70, 210] },
+    corals: true, coralCols: ['#e06584', '#f0975a', '#b35ad4', '#e8b04a', '#d4659c'] },
+  { id: 'kelp', name: 'kelp forest', glyph: '🌿', haiku: 'tall green cathedrals, swaying without wind',
+    tint: { top: [22, 88, 64], bot: [4, 32, 24], kt: .38, kb: .38 }, rayMul: .8, sfMul: .9,
+    weeds: { back: 10, front: 9, cols: ['#1d5c38', '#236b42', '#2a7a4a', '#175030', '#1f6640'], h: [130, 320] },
+    corals: false },
+  { id: 'abyss', name: 'the abyss', glyph: '🌌', haiku: 'down here, you make your own light',
+    tint: { top: [8, 18, 44], bot: [1, 4, 12], kt: .55, kb: .62 }, rayMul: .7, sfMul: .8, nightFloor: .35,
+    weeds: { back: 5, front: 4, cols: ['#0e2f3e', '#123a4a', '#0d2836', '#144052'], h: [60, 150] },
+    corals: false },
+  { id: 'lagoon', name: 'lagoon', glyph: '🏝️', haiku: 'shallow bright water, warm as breath',
+    tint: { top: [80, 210, 215], bot: [18, 116, 126], kt: .42, kb: .38 }, rayMul: 1.15, sfMul: 1.35,
+    weeds: { back: 8, front: 6, cols: ['#3fae76', '#48c284', '#2f9668', '#56cf8e', '#37a06b'], h: [80, 200] },
+    corals: true, coralCols: ['#e084a8', '#e8a87c', '#c77bd4', '#8fd0c4', '#f0b46a'] },
+];
+let themeIdx = 0;
+
+function buildWeeds(th) {
+  const wd = th.weeds;
+  const mk = n => {
+    let h = '';
+    for (let i = 0; i < n; i++) {
+      h += `<div class="weed" style="left:${rand(2, 96).toFixed(1)}%;bottom:${rand(4, 13).toFixed(1)}%;` +
+        `--h:${rand(wd.h[0], wd.h[1]).toFixed(0)}px;--wc:${pick(wd.cols)};--sd:${rand(3.4, 6).toFixed(1)}s">` +
+        `<div class="seg"></div><div class="seg"></div><div class="seg"></div></div>`;
+    }
+    return h;
+  };
+  wBackEl.innerHTML = mk(wd.back);
+  wFrontEl.innerHTML =
+    `<div class="weed" style="left:21.8%;bottom:9%;--h:175px;--wc:${wd.cols[1 % wd.cols.length]};--sd:4.6s">` +
+    `<div class="seg"></div><div class="seg"></div><div class="seg"></div></div>` +
+    mk(wd.front) +
+    `<div class="seahorse">` +
+    `<div class="sh-body"></div><div class="sh-head"></div><div class="sh-snout"></div>` +
+    `<div class="sh-eye"></div><div class="sh-fin"></div>` +
+    `<div class="sh-tail"><i></i><i></i><i></i></div></div>`;
+  if (wBackEl.animate) {
+    wBackEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1200, easing: 'ease-out' });
+    wFrontEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1200, easing: 'ease-out' });
+  }
+}
+
+function buildCorals(th) {
+  if (!th.corals) { coralsEl.innerHTML = ''; return; }
+  const cols = th.coralCols;
+  let h = '';
+  for (let i = 0; i < 7; i++) {
+    const left = rand(3, 92), cc = pick(cols);
+    const type = pick(['fan', 'tube', 'brain', 'branch', 'tube', 'fan']);
+    if (type === 'fan') {
+      h += `<div class="coral fan" style="left:${left.toFixed(0)}%;bottom:${rand(10, 16).toFixed(0)}%;` +
+        `--cc:${cc};width:${rand(52, 84).toFixed(0)}px;animation-delay:${rand(-6, 0).toFixed(1)}s">` +
+        `<div class="stem"></div><div class="fanb"></div></div>`;
+    } else if (type === 'tube') {
+      let tubes = '';
+      const cnt = 3 + (rand(0, 3) | 0);
+      for (let j = 0; j < cnt; j++) tubes += `<i style="height:${rand(16, 42).toFixed(0)}px"></i>`;
+      h += `<div class="coral tube" style="left:${left.toFixed(0)}%;bottom:${rand(10, 16).toFixed(0)}%;--cc:${cc}">${tubes}</div>`;
+    } else if (type === 'brain') {
+      h += `<div class="coral brain" style="left:${left.toFixed(0)}%;bottom:${rand(10, 15).toFixed(0)}%;` +
+        `--cc:${cc};width:${rand(46, 78).toFixed(0)}px;height:${rand(24, 40).toFixed(0)}px"></div>`;
+    } else {
+      let br = '';
+      const cnt = 3 + (rand(0, 2) | 0);
+      for (let j = 0; j < cnt; j++) {
+        br += `<i style="left:${(14 + j * 13 + rand(-3, 3)).toFixed(0)}px;height:${rand(22, 52).toFixed(0)}px;` +
+          `transform:rotate(${rand(-38, 38).toFixed(0)}deg)"></i>`;
+      }
+      h += `<div class="coral branch" style="left:${left.toFixed(0)}%;bottom:${rand(10, 15).toFixed(0)}%;--cc:${cc}">${br}</div>`;
+    }
+  }
+  coralsEl.innerHTML = h;
+  if (coralsEl.animate) coralsEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1200, easing: 'ease-out' });
+}
+
+function applyTheme(i, opts = {}) {
+  themeIdx = ((i % THEMES.length) + THEMES.length) % THEMES.length;
+  const th = THEMES[themeIdx];
+  for (const t of THEMES) document.body.classList.remove('theme-' + t.id);
+  document.body.classList.add('theme-' + th.id);
+  buildWeeds(th);
+  buildCorals(th);
+  themeBtn.textContent = th.glyph;
+  themeBtn.title = th.name + ' (E)';
+  if (!opts.silent) { setHaiku(th.haiku); saveState(); }
+  applyTime();
+}
+function cycleTheme() { applyTheme(themeIdx + 1); }
+
+/* ---------- apply time / moon / weather to the world ---------- */
+function applyTime() {
+  const t = nowT();
+  let a = STOPS[0], b = STOPS[1];
+  for (let i = 0; i < STOPS.length - 1; i++) {
+    if (t >= STOPS[i].h && t <= STOPS[i + 1].h) { a = STOPS[i]; b = STOPS[i + 1]; break; }
+  }
+  const f = b.h === a.h ? 0 : clamp((t - a.h) / (b.h - a.h), 0, 1);
+  const mix = (c1, c2) => c1.map((v, i) => Math.round(lerp(v, c2[i], f)));
+  const night = lerp(a.night, b.night, f);
+  const { phase: mp, illum } = moonPhase();
+  const rI = weather.rain;
+  const root = document.documentElement.style;
+
+  let topC = mix(a.top, b.top), botC = mix(a.bot, b.bot);
+  // moonlight on the water
+  if (night > 0) {
+    const moon = night * illum;
+    topC = topC.map((v, i) => Math.round(lerp(v, [30, 56, 80][i], moon * .8)));
+    botC = botC.map((v, i) => Math.round(lerp(v, [6, 17, 29][i], moon * .8)));
+  }
+  // weather greys the light
+  topC = topC.map((v, i) => Math.round(lerp(v, [64, 80, 92][i], rI * .4)));
+  botC = botC.map((v, i) => Math.round(lerp(v, [18, 28, 36][i], rI * .35)));
+
+  // the environment leaves its signature
+  const th = THEMES[themeIdx] || THEMES[0];
+  if (th.tint) {
+    topC = topC.map((v, i) => Math.round(lerp(v, th.tint.top[i], th.tint.kt)));
+    botC = botC.map((v, i) => Math.round(lerp(v, th.tint.bot[i], th.tint.kb)));
+  }
+  const nightEff = Math.max(night, th.nightFloor || 0);
+
+  root.setProperty('--water-top', `rgb(${topC.join(',')})`);
+  root.setProperty('--water-bot', `rgb(${botC.join(',')})`);
+  const orb = mix(a.orb, b.orb);
+  root.setProperty('--orb-rgb', orb.join(','));
+  root.setProperty('--ray-rgb', orb.map(v => Math.round((v + 255) / 2)).join(','));
+  root.setProperty('--ray', (lerp(a.ray, b.ray, f) * (1 - rI * .5) * (th.rayMul || 1)).toFixed(3));
+  root.setProperty('--caus', (lerp(a.caus, b.caus, f) * (1 - rI * .45)).toFixed(3));
+  root.setProperty('--sf', (lerp(a.sf, b.sf, f) * (th.sfMul || 1)).toFixed(3));
+  root.setProperty('--night', nightEff.toFixed(3));
+  root.setProperty('--amb', (1 - .38 * nightEff).toFixed(3));
+  root.setProperty('--dawn', (clamp(1 - Math.abs(t - 6.5) / 1.6, 0, 1) * (1 - rI * .6)).toFixed(2));
+  // plankton glow carries the dark of a new moon
+  const moteA = lerp(.6, .55 + (1 - illum) * .4, nightEff);
+  const mc = [Math.round(lerp(230, 140, night)), Math.round(lerp(245, 225, night)), 255];
+  root.setProperty('--mote-c', `rgba(${mc.join(',')},${moteA.toFixed(2)})`);
+  document.body.classList.toggle('night', nightEff > .55);
+  worldNight = nightEff;
+
+  // sun / moon arc
+  let p;
+  if (t >= 6 && t < 18) p = (t - 6) / 12;
+  else p = ((t >= 18 ? t - 18 : t + 6)) / 12;
+  orbEl.style.setProperty('--ox', (6 + 88 * p).toFixed(2) + '%');
+  orbEl.style.setProperty('--oy', (22 - 16 * Math.sin(Math.PI * p)).toFixed(2) + '%');
+  const moonDim = night > .5 ? (.4 + .65 * illum) : 1;
+  orbEl.style.opacity = (.9 * (1 - rI * .45) * moonDim).toFixed(2);
+
+  // jellies follow the moon
+  const jc = clamp(Math.round(1 + illum * 2 + night * 1.5), 1, 4);
+  if (jc !== jellyCount) { jellyCount = jc; buildJellies(jc); }
+
+  // hud
+  const d = new Date(Date.now() + timeOffset * 3600e3);
+  const suffix = weather.storm > .5 ? ' · storm' : weather.rain > .5 ? ' · rain' : '';
+  clockEl.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  phaseEl.textContent = phaseName(t) + suffix + (timeOffset ? ' · drifted' : '');
+  moonEl.textContent = '☾ ' + moonName(mp);
+  const ph = phaseName(t);
+  if (!whale.active && ph !== lastPhase) { lastPhase = ph; setHaiku(); }
+}
+
+/* ---------- build scenery ---------- */
+function buildScene() {
+  let rayHTML = '';
+  for (let i = 0; i < 6; i++) {
+    rayHTML += `<div class="ray" style="left:${(4 + i * 15 + rand(-3, 3)).toFixed(1)}%;` +
+      `--rw:${rand(6, 14).toFixed(1)}vw;--rr:${rand(8, 20).toFixed(1)}deg;` +
+      `--rd:${rand(8, 15).toFixed(1)}s;animation-delay:${rand(-9, 0).toFixed(1)}s"></div>`;
+  }
+  raysEl.innerHTML = rayHTML;
+
+  let mh = '';
+  for (let i = 0; i < 26; i++) {
+    mh += `<div class="mote" style="left:${rand(0, 100).toFixed(1)}%;top:${rand(0, 100).toFixed(1)}%;` +
+      `--sz:${rand(1.5, 4).toFixed(1)}px;--dur:${rand(6, 14).toFixed(1)}s;` +
+      `animation-delay:${rand(-12, 0).toFixed(1)}s;opacity:${rand(.12, .4).toFixed(2)}"></div>`;
+  }
+  motesEl.innerHTML = mh;
+}
+
+/* ---------- cursor & idle ---------- */
+const cursor = { x: VW / 2, y: VH / 2, rx: VW / 2, ry: VH / 2, speed: 0, pulse: 0, lastT: 0, active: false };
+let ptx = 0, pty = 0, px = 0, py = 0;
+let lastInput = performance.now(), idle = false;
+const wake = () => {
+  lastInput = performance.now();
+  if (idle) { idle = false; document.body.classList.remove('idle'); }
+};
+
+addEventListener('pointermove', e => {
+  const now = performance.now();
+  if (cursor.active && now > cursor.lastT) {
+    const dts = Math.max(.008, (now - cursor.lastT) / 1000);
+    const d = Math.hypot(e.clientX - cursor.x, e.clientY - cursor.y);
+    cursor.speed = cursor.speed * .65 + (d / dts) * .35;
+  }
+  cursor.x = e.clientX; cursor.y = e.clientY;
+  cursor.lastT = now; cursor.active = true;
+  ptx = (e.clientX / VW) * 2 - 1;
+  pty = (e.clientY / VH) * 2 - 1;
+  cursorEl.style.opacity = 1;
+  wake();
+}, { passive: true });
+
+document.addEventListener('pointerout', e => {
+  if (!e.relatedTarget) { cursor.active = false; cursorEl.style.opacity = 0; }
+});
+
+/* ---------- fish ---------- */
+const FISH_TMPL = `
+  <div class="spikes"></div>
+  <div class="fin p"></div>
+  <div class="tail"></div>
+  <div class="body">
+    <div class="stripe s1"></div>
+    <div class="stripe s2"></div>
+    <div class="shade"></div>
+    <div class="shine"></div>
+  </div>
+  <div class="fin d"></div>
+  <div class="fin a"></div>
+  <div class="eye"><i></i></div>`;
+
+const BASE = {
+  'f-def': [88, 46], 'f-plump': [86, 54], 'f-long': [98, 38],
+  'f-tall': [60, 74], 'f-tiny': [38, 19], 'f-puff': [64, 54],
+  'f-ray': [132, 66], 'f-gup': [42, 22],
+};
+
+const FISH = [
+  { v: 'f-tall',  c1: '#a9c3d4', c2: '#e8f2f7', c3: '#3e5a6b', ct: '#8fb2c4', s: .95, sp: 34, wag: .74, name: 'silver angelfish' },
+  { v: 'f-tall',  c1: '#d9a441', c2: '#f4dfa0', c3: '#33333c', ct: '#c98f2f', s: .75, sp: 40, wag: .66, name: 'french angelfish' },
+  { v: 'f-def',   c1: '#ff7a2f', c2: '#ffd9b0', c3: '#ffffff', ct: '#ff9e54', s: .72, sp: 48, wag: .50, name: 'clownfish' },
+  { v: 'f-def',   c1: '#e2560f', c2: '#ffc9a0', c3: '#ffffff', ct: '#ff8a4d', s: .56, sp: 55, wag: .44, name: 'tomato clownfish' },
+  { v: 'f-plump', c1: '#2f6fd0', c2: '#7fb2ff', c3: '#173f80', ct: '#ffd23f', s: .82, sp: 42, wag: .60, name: 'blue tang' },
+  { v: 'f-plump', c1: '#ffd23f', c2: '#ffefb8', c3: '#e8a614', ct: '#f4b430', s: .72, sp: 44, wag: .58, name: 'yellow tang' },
+  { v: 'f-long',  c1: '#2fa6a0', c2: '#8fe0d8', c3: '#1a6e6a', ct: '#26908b', s: .92, sp: 64, wag: .42, name: 'teal wrasse' },
+  { v: 'f-long',  c1: '#c4559f', c2: '#f0a6d8', c3: '#8e2f70', ct: '#b34d8c', s: .85, sp: 58, wag: .46, name: 'fairy wrasse' },
+  { v: 'f-puff',  c1: '#d8b98a', c2: '#f2e0bd', c3: '#8a6a44', ct: '#c9a26b', s: .9,  sp: 26, wag: .42, name: 'pufferfish' },
+  { v: 'f-puff',  c1: '#c9a97e', c2: '#ecd9b0', c3: '#7d6040', ct: '#b89870', s: .68, sp: 30, wag: .38, name: 'pufferfish' },
+  { v: 'f-tiny',  c1: '#5d7f9c', c2: '#cfe8fa', c3: '#46e0ff', ct: '#ff5a5a', s: 1,   sp: 74, wag: .30, school: true, name: 'neon tetra' },
+  { v: 'f-tiny',  c1: '#5d7f9c', c2: '#cfe8fa', c3: '#46e0ff', ct: '#ff5a5a', s: .9,  sp: 76, wag: .28, school: true, name: 'neon tetra' },
+  { v: 'f-tiny',  c1: '#5d7f9c', c2: '#cfe8fa', c3: '#46e0ff', ct: '#ff5a5a', s: 1.1, sp: 72, wag: .32, school: true, name: 'neon tetra' },
+  { v: 'f-tiny',  c1: '#6b8ba6', c2: '#cfe8fa', c3: '#46e0ff', ct: '#ff5a5a', s: .95, sp: 75, wag: .30, school: true, name: 'neon tetra' },
+  { v: 'f-ray',   c1: '#33415c', c2: '#5d7291', c3: '#ffffff', ct: '#43536f', s: 1.05, sp: 22, wag: .9, name: 'spotted eagle ray', lumber: true, deep: true },
+  { v: 'f-gup',   c1: '#3a7bff', c2: '#9ec3ff', c3: '#ffd23f', ct: '#ff8c42', s: .85, sp: 62, wag: .24, name: 'neon guppy' },
+  { v: 'f-gup',   c1: '#ff5f8f', c2: '#ffc3d8', c3: '#ffd23f', ct: '#ffd23f', s: .75, sp: 64, wag: .22, name: 'sunset guppy' },
+  { v: 'f-gup',   c1: '#8f4ff0', c2: '#d8b8ff', c3: '#46e0ff', ct: '#46e0ff', s: .8,  sp: 63, wag: .23, name: 'violet guppy' },
+];
+
+const fishes = [];
+const school = [];
+const flakes = [];
+
+class Fish {
+  constructor(cfg, opts = {}) {
+    this.cfg = cfg;
+    this.wagS = (cfg.wag || rand(.42, .68)) + 's';
+    this.el = document.createElement('div');
+    this.el.className = 'fish ' + cfg.v;
+    this.el.innerHTML = FISH_TMPL;
+    const st = this.el.style;
+    st.setProperty('--c1', cfg.c1);
+    st.setProperty('--c2', cfg.c2);
+    st.setProperty('--c3', cfg.c3);
+    st.setProperty('--ct', cfg.ct);
+    st.setProperty('--s', cfg.s);
+    st.setProperty('--wag', this.wagS);
+    st.setProperty('--bl', (cfg.s < .7 ? rand(.6, 1.1) : 0).toFixed(2) + 'px');
+    this.el.style.zIndex = 10 + Math.round(cfg.s * 10);
+
+    this.w = BASE[cfg.v][0] * cfg.s;
+    this.h0 = BASE[cfg.v][1] * cfg.s;
+    this.baseSp = cfg.sp * (reduced ? .6 : 1);
+    if (opts.enter) {
+      // swim in from beyond the edge
+      const fromLeft = Math.random() < .5;
+      this.x = fromLeft ? -this.w - 20 : VW + this.w + 20;
+      this.y = rand(VH * .2, VH * .68);
+      this.h = fromLeft ? rand(-.45, .45) : Math.PI + rand(-.45, .45);
+      this.spd = this.baseSp * 2.4;
+    } else {
+      this.x = rand(VW * .15, VW * .85);
+      this.y = rand(VH * .22, VH * .72);
+      this.h = rand(0, Math.PI * 2);           // heading
+      this.spd = this.baseSp;
+    }
+    this.wa = rand(0, Math.PI * 2);          // wander angle
+    this.oa = rand(0, Math.PI * 2);          // orbit angle around cursor
+    this.or = rand(70, 150);
+    this.od = pick([-1, 1]);
+    this.fear = 0;
+    this.puff = 0; this.lastPuff = 0; this.puffed = false;
+    this.excite = 0;
+    this.leaving = false; this.dead = false; this.leaveDir = 1;
+    this.dozing = false;
+    this.dozeWag = (parseFloat(this.wagS) * 2.1).toFixed(2) + 's';
+    this.bt = rand(3, 14);                   // bubble timer
+    this.st = '';
+    fishEl.appendChild(this.el);
+
+    this.shadowEl = document.createElement('div');
+    this.shadowEl.className = 'fshadow';
+    this.shadowEl.style.width = this.w.toFixed(0) + 'px';
+    this.shadowEl.style.height = (this.w * .2).toFixed(0) + 'px';
+    shadowsEl.appendChild(this.shadowEl);
+    this.render(false);
+    if (opts.enter) {
+      for (let i = 0; i < 3; i++) spawnBubble(this.x, this.y, rand(2, 4), rand(1, 2));
+    }
+  }
+
+  update(dt, t) {
+    const cfg = this.cfg;
+    this.fear = Math.max(0, this.fear - dt * .35);
+    this.wa += rand(-1, 1) * 1.8 * dt * (idle ? .5 : 1);
+
+    let sx = Math.cos(this.wa), sy = Math.sin(this.wa);
+    let target = this.baseSp * (idle ? .75 : 1);
+    let fleeing = false;
+    let sl = 0;
+
+    if (this.leaving) {
+      // farewell lap: straight off the edge of the world
+      sx = this.leaveDir * 3;
+      sy = Math.sin(t * 1.6 + this.oa) * .3;
+      target = this.baseSp * 2.6;
+    } else {
+
+    // cursor: curious or spooked (puffers are unbotherable)
+    if (cursor.active && !idle) {
+      const dx = this.x - cursor.x, dy = this.y - cursor.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (cursor.speed > 750 && d < 320 * (.7 + cfg.s)) {
+        sx = dx / d * 3; sy = dy / d * 3;
+        fleeing = true; this.fear = 1;
+        target = this.baseSp * 3.4;
+      } else if (cursor.speed < 420 && d < 480 && cfg.v !== 'f-puff') {
+        this.oa += this.od * dt * .35;
+        const tx = cursor.x + Math.cos(this.oa) * this.or;
+        const ty = cursor.y + Math.sin(this.oa) * this.or * .6;
+        const ddx = tx - this.x, ddy = ty - this.y;
+        const dd = Math.hypot(ddx, ddy) || 1;
+        sx += ddx / dd * 1.6;
+        sy += ddy / dd * 1.6;
+        target = this.baseSp * 1.6;
+      }
+    }
+
+    // fear (spooked friends are contagious)
+    if (this.fear > .25 && cursor.active && !idle) {
+      const dx = this.x - cursor.x, dy = this.y - cursor.y;
+      const d = Math.hypot(dx, dy) || 1;
+      sx += dx / d * this.fear * 2.2;
+      sy += dy / d * this.fear * 2.2;
+      target = Math.max(target, this.baseSp * (1 + this.fear * 1.6));
+    }
+
+    // boids: separation, alignment, cohesion (+ fear contagion)
+    if (cfg.school && school.length > 1) {
+      let sepX = 0, sepY = 0, aliX = 0, aliY = 0, cohX = 0, cohY = 0, n = 0;
+      for (const o of school) {
+        if (o === this) continue;
+        const dx = o.x - this.x, dy = o.y - this.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 130 * 130) {
+          n++;
+          cohX += o.x; cohY += o.y;
+          aliX += Math.cos(o.h); aliY += Math.sin(o.h);
+          if (o.fear > .5) this.fear = Math.max(this.fear, o.fear * .85);
+        }
+        if (d2 < 32 * 32 && d2 > 0) {
+          const d = Math.sqrt(d2);
+          sepX -= dx / d; sepY -= dy / d;
+        }
+      }
+      if (n) {
+        cohX = cohX / n - this.x; cohY = cohY / n - this.y;
+        const cl = Math.hypot(cohX, cohY) || 1;
+        sx += cohX / cl * .9 + sepX * 1.7;
+        sy += cohY / cl * .9 + sepY * 1.7;
+        const al = Math.hypot(aliX, aliY) || 1;
+        sx += aliX / al * .8; sy += aliY / al * .8;
+      }
+    }
+
+    // pufferfish: spikes at the ready
+    if (cfg.v === 'f-puff') {
+      let want = 0;
+      if (cursor.active && !idle && cursor.speed > 700) {
+        const d = Math.hypot(this.x - cursor.x, this.y - cursor.y);
+        if (d < 360) want = 1;
+      }
+      if (!want) {
+        for (const o of fishes) {
+          if (o !== this && o.fear > .65 && Math.hypot(o.x - this.x, o.y - this.y) < 150) { want = 1; break; }
+        }
+      }
+      if (want) this.puff = Math.min(1, this.puff + dt * 5);
+      else this.puff = Math.max(0, this.puff - dt * .22);
+      if (this.puff > .5 && !this.puffed) { this.puffed = true; puffBlip(); }
+      if (this.puff < .3) this.puffed = false;
+      if (Math.abs(this.puff - this.lastPuff) > .02) {
+        this.lastPuff = this.puff;
+        this.el.style.setProperty('--puff', this.puff.toFixed(2));
+      }
+      target *= (1 - this.puff * .55);
+    }
+
+    // food
+    let food = null, fd = 1e9;
+    for (const fl of flakes) {
+      const d2 = Math.hypot(fl.x - this.x, fl.y - this.y);
+      if (d2 < fd) { fd = d2; food = fl; }
+    }
+    if (food && fd < 620) {
+      sx += (food.x - this.x) / fd * 2.6;
+      sy += (food.y - this.y) / fd * 2.6;
+      target = Math.max(target, this.baseSp * 2.4);
+      if (fd < 22 + 18 * cfg.s) eat(food, this);
+    }
+
+    // soft bounds
+    const m = 70;
+    if (this.x < m) sx += (m - this.x) / m * 2.5;
+    if (this.x > VW - m) sx -= (this.x - (VW - m)) / m * 2.5;
+    if (this.y < VH * .12) sy += (VH * .12 - this.y) / (VH * .12) * 2;
+    if (this.y > VH * .86) sy -= (this.y - VH * .86) / (VH * .14) * 2;
+
+    sy *= .62; // fish don't like going straight up
+    if (cfg.deep) sy += .35; // the big gliders keep to the deep
+
+    // fish doze off at night, unless something interesting happens
+    const awake = fleeing || this.fear > .45 || this.excite > 0 || !!food;
+    sl = awake ? 0 : worldNight * (cfg.school ? .35 : .62);
+    target *= (1 - sl);
+    if (sl > .03) sy += sl * .5; // settle toward the sand
+    if (this.excite > 0) { this.excite -= dt; target *= 1.5; }
+    } // end awake branch
+
+    this.dozing = sl > .35;
+
+    // steer: rotate heading toward desire, ease speed
+    const da = wrapPI(Math.atan2(sy, sx) - this.h);
+    const turn = (2.2 + 2.5 * (1 - cfg.s)) * (fleeing ? 1.6 : 1) * (cfg.lumber ? .5 : 1);
+    this.h += clamp(da, -turn * dt, turn * dt);
+    this.spd += (target - this.spd) * Math.min(1, 2.5 * dt);
+    this.x += Math.cos(this.h) * this.spd * dt;
+    this.y += Math.sin(this.h) * this.spd * dt;
+    if (this.leaving) {
+      if (this.x < -this.w - 100 || this.x > VW + this.w + 100) { this.dead = true; return; }
+    } else {
+      this.x = clamp(this.x, -40, VW + 40);
+      this.y = clamp(this.y, VH * .06, VH * .9);
+    }
+
+    // occasional breath
+    if ((this.bt -= dt) <= 0) {
+      this.bt = rand(6, 16);
+      spawnBubble(this.x + Math.cos(this.h) * this.w * .45,
+        this.y - this.h0 * .15, rand(2.5, 5), rand(2.5, 5));
+    }
+
+    this.render(fleeing);
+  }
+
+  render(fleeing) {
+    let a = this.h * 180 / Math.PI, f = 1, r = a;
+    if (a > 90) { f = -1; r = a - 180; }
+    else if (a < -90) { f = -1; r = a + 180; }
+    this.el.style.transform =
+      `translate3d(${Math.round(this.x - this.w / 2)}px,${Math.round(this.y - this.h0 / 2)}px,0) ` +
+      `rotate(${r.toFixed(1)}deg) scaleX(${f})`;
+
+    const st = (fleeing || this.fear > .5) ? 'flee'
+      : this.excite > 0 ? 'excite'
+      : this.puff > .5 ? 'puff'
+      : (this.dozing && worldNight > .55) ? 'doze'
+      : 'calm';
+    if (st !== this.st) {
+      this.st = st;
+      this.el.style.setProperty('--wag',
+        st === 'flee' ? '.18s' : st === 'excite' ? '.3s' : st === 'puff' ? '.4s'
+        : st === 'doze' ? this.dozeWag : this.wagS);
+    }
+
+    // shadow on the sand
+    const sy0 = sandY();
+    const above = clamp((sy0 - this.y) / (VH * .65), 0, 1);
+    const sh = this.shadowEl.style;
+    sh.transform = `translate3d(${Math.round(this.x - this.w * .5)}px,${Math.round(sy0 - 8 + above * 10)}px,0) ` +
+      `scale(${(1 + above * .45).toFixed(2)},1)`;
+    sh.opacity = (Math.max(0, .3 * (1 - above * .8)) * clamp(this.cfg.s, .5, 1.1) * (1 - weather.rain * .4)).toFixed(3);
+  }
+}
+
+/* ---------- population: add & remove fish ---------- */
+function spawnFish(tpl, jitter) {
+  if (fishes.length >= 26) return null;
+  const cfg = { ...tpl, sp: FISH.indexOf(tpl) };
+  if (jitter) cfg.s = clamp(tpl.s * rand(.82, 1.2), .38, 1.35);
+  const f = new Fish(cfg, { enter: true });
+  fishes.push(f);
+  rebuildSchool();
+  updateCensus();
+  return f;
+}
+
+function addFish() {
+  const f = spawnFish(pick(FISH), true);
+  if (!f) setHaiku('the tank is full — someone has to leave first');
+  else saveState();
+}
+
+function removeFish() {
+  const pool = fishes.filter(f => !f.leaving && !f.dead);
+  if (!pool.length) return;
+  let f = null;
+  if (cursor.active) { // the one you point at says goodbye
+    let bd = 170;
+    for (const o of pool) {
+      const d = Math.hypot(o.x - cursor.x, o.y - cursor.y);
+      if (d < bd) { bd = d; f = o; }
+    }
+  }
+  if (!f) f = pool[pool.length - 1];
+  f.leaving = true;
+  f.leaveDir = (cursor.active && Math.abs(f.x - cursor.x) > 40)
+    ? Math.sign(f.x - cursor.x) : (f.x < VW / 2 ? -1 : 1);
+  f.excite = 2;
+}
+
+function rebuildSchool() {
+  school.length = 0;
+  school.push(...fishes.filter(f => f.cfg.school));
+}
+
+function updateCensus() {
+  fishCountEl.textContent = fishes.length;
+  if (!fishes.length) setHaiku('no one here but light — the water holds its breath');
+  else if (!whale.active) setHaiku();
+}
+
+/* ---------- the tank remembers you ---------- */
+function saveState() {
+  try {
+    localStorage.setItem('quiet-aquarium', JSON.stringify({
+      v: 2,
+      sound: audio.on,
+      theme: themeIdx,
+      fish: fishes.filter(f => !f.leaving && !f.dead)
+        .map(f => ({ sp: f.cfg.sp, s: +f.cfg.s.toFixed(2) })),
+    }));
+  } catch (err) { /* private mode — the fish forget, that's fine */ }
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem('quiet-aquarium');
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    if (!s || s.v !== 2 || !Array.isArray(s.fish)) return null;
+    return s;
+  } catch (err) { return null; }
+}
+let pendingSound = null;
+function applyPendingSound() {
+  if (pendingSound === null) return;
+  const want = pendingSound;
+  pendingSound = null;
+  if (want) toggleSound();
+}
+
+/* ---------- the crab ---------- */
+const crab = {
+  el: null, active: false, x: 0, dir: 1, speed: 46, pauseUntil: 0,
+  nextAt: performance.now() + rand(50, 140) * 1000,
+};
+function buildCrab() {
+  crabLayerEl.innerHTML = `<div class="crab">
+    <div class="cr-shadow"></div>
+    <div class="cr-legs"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="cr-body"></div>
+    <div class="cr-claw l"></div><div class="cr-claw r"></div>
+    <div class="cr-eye l"></div><div class="cr-eye r"></div>
+  </div>`;
+  crab.el = crabLayerEl.querySelector('.crab');
+}
+function spawnCrab() {
+  crab.active = true;
+  crab.dir = pick([1, -1]);
+  crab.x = crab.dir > 0 ? -130 : VW + 130;
+  crab.pauseUntil = 0;
+  crab.el.style.opacity = 1;
+}
+function updateCrab(dt, t) {
+  if (!crab.active) {
+    if (performance.now() > crab.nextAt) spawnCrab();
+    return;
+  }
+  if (performance.now() < crab.pauseUntil) { crab.el.classList.add('paused'); return; }
+  crab.el.classList.remove('paused');
+  crab.x += crab.dir * crab.speed * dt;
+  const bob = Math.abs(Math.sin(t * 9)) * 2.2;
+  const baseY = VH * .855 - 30;
+  crab.el.style.transform =
+    `translate3d(${crab.x.toFixed(0)}px,${(baseY - bob).toFixed(1)}px,0) scaleX(${crab.dir})`;
+  if (Math.random() < dt * .16) crab.pauseUntil = performance.now() + rand(1.2, 3.5) * 1000;
+  if (crab.dir > 0 ? crab.x > VW + 150 : crab.x < -150) {
+    crab.active = false;
+    crab.el.style.opacity = 0;
+    crab.nextAt = performance.now() + rand(180, 420) * 1000;
+  }
+}
+
+/* ---------- food ---------- */
+function dropFlake(x, y) {
+  if (flakes.length >= 8) return;
+  const el = document.createElement('div');
+  el.className = 'flake';
+  fx.appendChild(el);
+  flakes.push({ x, y, el, rot: rand(0, 360), vr: rand(-40, 40), life: 26, seed: rand(0, 10) });
+  plip(x, true);
+}
+
+function eat(fl, fish) {
+  if (fl.life <= 0) return;
+  fl.life = 0;
+  fish.excite = 1.6;
+  plip(fish.x, false);
+  for (let i = 0; i < 3; i++) {
+    spawnBubble(fish.x + Math.cos(fish.h) * fish.w * .5, fish.y - 4, rand(2, 4), rand(.8, 1.6));
+  }
+}
+
+function updateFlakes(dt, t) {
+  for (let i = flakes.length - 1; i >= 0; i--) {
+    const fl = flakes[i];
+    fl.life -= dt;
+    fl.rot += fl.vr * dt;
+    if (fl.y < VH * .88) {
+      fl.y += 16 * dt;
+      fl.x += Math.sin(t * 1.7 + fl.seed) * 10 * dt;
+    }
+    fl.el.style.transform =
+      `translate3d(${(fl.x - 3).toFixed(1)}px,${(fl.y - 3).toFixed(1)}px,0) rotate(${fl.rot.toFixed(0)}deg)`;
+    fl.el.style.opacity = fl.life < 3 ? Math.max(0, fl.life / 3).toFixed(2) : 1;
+    if (fl.life <= 0) { fl.el.remove(); flakes.splice(i, 1); }
+  }
+}
+
+/* ---------- bubbles & plops & rain rings ---------- */
+function spawnBubble(x, y, size, dur) {
+  const el = document.createElement('div');
+  el.className = 'bubble';
+  const s = size || rand(4, 10);
+  el.style.cssText =
+    `left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;` +
+    `--sw:${rand(-40, 40).toFixed(0)}px;--rise:${-(y + 80).toFixed(0)}px;--dur:${(dur || rand(3.5, 7)).toFixed(2)}s`;
+  el.addEventListener('animationend', () => el.remove());
+  fx.appendChild(el);
+}
+
+function plop(x, y) {
+  const el = document.createElement('div');
+  el.className = 'plop';
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  el.addEventListener('animationend', () => el.remove());
+  fx.appendChild(el);
+  setTimeout(() => el.remove(), 800);
+}
+
+let ripAcc = 0;
+function spawnRip() {
+  if (fx.childElementCount > 300) return;
+  const el = document.createElement('div');
+  el.className = 'rip';
+  el.style.left = rand(0, VW).toFixed(0) + 'px';
+  el.style.top = rand(3, 26).toFixed(0) + 'px';
+  el.addEventListener('animationend', () => el.remove());
+  fx.appendChild(el);
+}
+
+function ambientBubbles() {
+  if (document.hidden) return;
+  const v = pick([[.115, .87], [.885, .865]]);
+  spawnBubble(VW * v[0] + rand(-34, 34), VH * v[1] + rand(-12, 8), rand(3, 7), rand(5, 9));
+}
+
+/* ---------- weather engine ---------- */
+function updateWeather() {
+  const nowMs = performance.now();
+  if (nowMs > weather.until) {
+    const r = Math.random();
+    weather.state = r < .5 ? 'clear' : r < .82 ? 'rain' : 'storm';
+    weather.until = nowMs + rand(150, 420) * 1000;
+    weather.tRain = weather.state === 'clear' ? 0 : 1;
+    weather.tStorm = weather.state === 'storm' ? 1 : 0;
+  }
+  const k = .035;
+  weather.rain += clamp(weather.tRain - weather.rain, -k, k);
+  weather.storm += clamp(weather.tStorm - weather.storm, -k, k);
+  document.documentElement.style.setProperty('--rain', weather.rain.toFixed(2));
+  if (audio.on && audio.rainG) audio.rainG.gain.value = .05 * weather.rain;
+  applyTime();
+}
+
+/* ---------- input ---------- */
+addEventListener('pointerdown', e => {
+  wake();
+  applyPendingSound();
+  if (e.target.closest && e.target.closest('button')) return;
+  cursor.pulse = 1;
+  holding = true; holdAcc = 0;
+  dropFlake(e.clientX, e.clientY);
+  plop(e.clientX, e.clientY);
+});
+addEventListener('pointerup', () => { holding = false; });
+addEventListener('pointercancel', () => { holding = false; });
+
+timeBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  wake();
+  const t = nowT();
+  const anchors = [6.6, 13, 18.8, 23.2];
+  const next = anchors.find(x => x > t) ?? anchors[0] + 24;
+  timeOffset += next - t;
+  applyTime();
+});
+
+soundBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  wake();
+  toggleSound();
+});
+
+fishPlus.addEventListener('click', e => {
+  e.stopPropagation();
+  wake();
+  addFish();
+});
+fishMinus.addEventListener('click', e => {
+  e.stopPropagation();
+  wake();
+  removeFish();
+});
+
+themeBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  wake();
+  cycleTheme();
+});
+
+addEventListener('keydown', e => {
+  wake();
+  applyPendingSound();
+  const k = e.key.toLowerCase();
+  if (k === 't') timeBtn.click();
+  if (k === 'r') { timeOffset = 0; applyTime(); }
+  if (k === 's') toggleSound();
+  if (k === '+' || k === '=') addFish();
+  if (k === '-' || k === '_') removeFish();
+  if (k === 'e') cycleTheme();
+});
+
+/* ---------- main loop ---------- */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000) || .016;
+  last = now;
+  const t = now / 1000;
+
+  cursor.speed *= Math.exp(-2.4 * dt);
+  cursor.pulse = Math.max(0, cursor.pulse - dt * 2.2);
+
+  // idle drift: the tank dreams when nobody watches
+  if (!idle && now - lastInput > 45e3) {
+    idle = true;
+    document.body.classList.add('idle');
+  }
+
+  for (const f of fishes) f.update(dt, t);
+  updateFlakes(dt, t);
+  updateWhale(dt, t);
+  updateCrab(dt, t);
+
+  // fish that swam off the edge of the world
+  let removedFish = false;
+  for (let i = fishes.length - 1; i >= 0; i--) {
+    if (fishes[i].dead) {
+      fishes[i].el.remove();
+      fishes[i].shadowEl.remove();
+      fishes.splice(i, 1);
+      removedFish = true;
+    }
+  }
+  if (removedFish) { rebuildSchool(); updateCensus(); saveState(); }
+
+  // press and hold: blow bubbles
+  if (holding && cursor.active) {
+    holdAcc += dt;
+    while (holdAcc > .13) {
+      holdAcc -= .13;
+      spawnBubble(cursor.x + rand(-9, 9), cursor.y + rand(-6, 4), rand(2.5, 6), rand(1.2, 2.4));
+      if (Math.random() < .3) plip(cursor.x, false);
+    }
+  }
+
+  // rain rings at the surface
+  if (weather.rain > .05) {
+    ripAcc += dt * weather.rain * 6;
+    while (ripAcc > 1) { ripAcc -= 1; spawnRip(); }
+  }
+
+  // lightning
+  if (weather.storm > .5 && now > weather.flashAt) {
+    weather.flashAt = now + rand(5, 15) * 1000;
+    if (flashEl.animate) {
+      flashEl.animate([
+        { opacity: 0 }, { opacity: .3, offset: .1 }, { opacity: .04, offset: .3 },
+        { opacity: .2, offset: .45 }, { opacity: 0 }
+      ], { duration: 700, easing: 'ease-out' });
+    }
+    thunder();
+  }
+
+  // parallax (auto-pans while idle)
+  const txT = idle ? Math.sin(t * .045) * .55 : ptx;
+  const tyT = idle ? Math.cos(t * .031) * .3 : pty;
+  px += (txT - px) * Math.min(1, dt * 2.5);
+  py += (tyT - py) * Math.min(1, dt * 2.5);
+  raysEl.style.transform = `translate3d(${(-24 * px).toFixed(1)}px,${(-9 * py).toFixed(1)}px,0)`;
+  motesEl.style.transform = `translate3d(${(-32 * px).toFixed(1)}px,${(-12 * py).toFixed(1)}px,0)`;
+  wBackEl.style.transform = `translate3d(${(-13 * px).toFixed(1)}px,${(-5 * py).toFixed(1)}px,0)`;
+  wFrontEl.style.transform = `translate3d(${(-46 * px).toFixed(1)}px,${(-16 * py).toFixed(1)}px,0)`;
+  fishEl.style.transform = `translate3d(${(-7 * px).toFixed(1)}px,${(-3 * py).toFixed(1)}px,0)`;
+
+  // species label: hold still near someone
+  let best = null, bd = 96;
+  if (cursor.active && !idle && cursor.speed < 260) {
+    for (const f of fishes) {
+      const d = Math.hypot(f.x - cursor.x, f.y - cursor.y) - f.w * .35;
+      if (d < bd) { bd = d; best = f; }
+    }
+  }
+  if (best) {
+    if (labelFish === best) labelT += dt;
+    else { labelFish = best; labelT = 0; }
+  } else labelFish = null;
+  if (labelFish && labelT > .5) {
+    fishLabel.textContent = labelFish.cfg.name;
+    const lx = clamp(labelFish.x, 60, VW - 60);
+    fishLabel.style.transform = `translate3d(${lx.toFixed(0)}px,${(labelFish.y - labelFish.h0 * .72).toFixed(0)}px,0) translate(-50%,-100%)`;
+    fishLabel.classList.add('show');
+  } else {
+    fishLabel.classList.remove('show');
+  }
+
+  // cursor ring
+  if (cursor.active) {
+    cursor.rx += (cursor.x - cursor.rx) * Math.min(1, dt * 16);
+    cursor.ry += (cursor.y - cursor.ry) * Math.min(1, dt * 16);
+    const s = 1 + Math.min(1.1, cursor.speed / 1500) + cursor.pulse * .8;
+    cursorEl.style.setProperty('--cs', s.toFixed(2));
+    cursorEl.style.left = cursor.rx + 'px';
+    cursorEl.style.top = cursor.ry + 'px';
+  }
+
+  requestAnimationFrame(frame);
+}
+let labelFish = null, labelT = 0;
+let holding = false, holdAcc = 0;
+
+/* ---------- go ---------- */
+buildScene();
+buildCrab();
+
+const savedState = loadState();
+if (savedState) {
+  // the tank remembers who lived here
+  (savedState.fish || []).forEach(fd => {
+    const tpl = FISH[fd.sp];
+    if (!tpl || fishes.length >= 26) return;
+    const cfg = { ...tpl, sp: fd.sp };
+    if (typeof fd.s === 'number' && fd.s > 0) cfg.s = clamp(fd.s, .38, 1.35);
+    fishes.push(new Fish(cfg));
+  });
+  pendingSound = !!savedState.sound;
+} else {
+  FISH.forEach((tpl, i) => fishes.push(new Fish({ ...tpl, sp: i })));
+}
+rebuildSchool();
+updateCensus();
+applyTheme(savedState ? (typeof savedState.theme === 'number' ? savedState.theme : 0) : 0, { silent: true });
+
+applyTime();
+setInterval(applyTime, 1000);
+setInterval(updateWeather, 1000);
+setInterval(ambientBubbles, 950);
+for (let i = 0; i < 5; i++) {
+  setTimeout(() => spawnBubble(rand(0, VW), rand(VH * .5, VH * .9), rand(3, 8), rand(4, 8)), i * 400);
+}
+
+requestAnimationFrame(n => { last = n; frame(n); });
+
+})();
+</script>
+</body>
+</html>
