@@ -22,9 +22,6 @@
   --body:"Source Serif 4",Georgia,"Times New Roman",serif;
 }
 :root[data-theme="dark"]{--paper:#0f1726; --grid:#1c2740; --ink:#e6ecf7; --muted:#9aa8c2; --accent:#7f9bff; --card:#152036;}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--paper:#0f1726; --grid:#1c2740; --ink:#e6ecf7; --muted:#9aa8c2; --accent:#7f9bff; --card:#152036;}
-}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth; scroll-padding-top:4.75rem}
 body{
@@ -88,11 +85,12 @@ nav.top .links a.active{color:var(--accent); border-bottom-color:var(--accent)}
 /* ---------- cards ---------- */
 .cards{display:grid; gap:1rem; grid-template-columns:1fr}
 @media (min-width:720px){ .cards.two{grid-template-columns:1fr 1fr} }
+.cards.three{grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}
 .project{background:var(--card); border:2px solid var(--ink); padding:1.25rem 1.4rem; transition:transform .18s, box-shadow .18s}
 .project:hover{transform:translateY(-2px); box-shadow:4px 4px 0 var(--ink)}
 .project h3{margin:0 0 .4rem; font-size:1.3rem}
 .project p{margin:0}
-.project .photo{display:block; width:100%; aspect-ratio:5/2; object-fit:cover; object-position:50% 30%;
+.project .photo{display:block; width:100%; height:auto; aspect-ratio:5/2; object-fit:cover; object-position:50% 30%;
   border-bottom:2px solid var(--ink); margin:0 0 1rem}
 .project .photo.center{object-position:50% 50%}
 .project .tag{font-family:var(--head); font-weight:500; font-size:.95rem; color:var(--muted); margin:0 0 .6rem}
@@ -153,7 +151,7 @@ footer a:hover{color:var(--accent)}
     <a href="#volunteering">Volunteering</a>
     <a href="#education">Education</a>
     <a href="#github">GitHub</a>
-    <a href="#lab">Lab</a>
+    <a href="#pet-projects">Pet projects</a>
     <a href="#skills">Skills</a>
     <a href="#languages">Languages</a>
     <a href="#projects">Projects</a>
@@ -289,8 +287,8 @@ footer a:hover{color:var(--accent)}
     <p class="repo-cta"><a class="pill" href="https://github.com/robotvenomchik?tab=repositories" target="_blank" rel="noopener">All repositories ↗</a></p>
   </section>
 
-  <section id="lab" class="reveal">
-    <h2><span class="k">06</span>Interactive lab <small>browser experiments</small></h2>
+  <section id="pet-projects" class="reveal">
+    <h2><span class="k">06</span>Pet projects <small>small browser experiments</small></h2>
     <div class="cards">
       <div class="project">
         <a href="element-gpu-lab/" aria-label="Launch ELEMENT GPU Material Lab"><img class="photo center" src="element-gpu-lab-preview.png" alt="ELEMENT GPU sandbox with 55 materials and an alchemy experiment" width="1440" height="1000" loading="lazy"></a>
@@ -299,7 +297,13 @@ footer a:hover{color:var(--accent)}
         <p>A GPU falling-sand laboratory with custom material shaders, heat and pressure brushes, electricity, wind, undo/redo, scene files and WebM recording. Everything runs locally in the browser.</p>
         <p><a href="element-gpu-lab/">Launch experiment ↗</a> · <a href="https://github.com/robotvenomchik/element-gpu-lab" target="_blank" rel="noopener">Source code ↗</a></p>
       </div>
-      <div class="cards two">
+      <div class="cards three">
+        <div class="project">
+          <h3><a href="mini-factorio/">Mini-Factorio</a></h3>
+          <p class="tag">TypeScript · canvas · deterministic simulation</p>
+          <p>A deterministic factory sandbox: belts, inserters, furnaces and power lines, running at a fixed 60 ticks per second.</p>
+          <p><a href="mini-factorio/">Play in the browser ↗</a></p>
+        </div>
         <div class="project">
           <h3><a href="aquarium/">A quiet aquarium</a></h3>
           <p class="tag">CSS · generative ambience · weather</p>
@@ -408,13 +412,10 @@ footer a:hover{color:var(--accent)}
   try { saved = localStorage.getItem("theme"); } catch(e){}
   if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
   function icon(){
-    var dark = root.getAttribute("data-theme") === "dark" ||
-      (!root.hasAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    btn.textContent = dark ? "☀" : "☾";
+    btn.textContent = root.getAttribute("data-theme") === "dark" ? "☀" : "☾";
   }
   btn.addEventListener("click", function(){
-    var dark = root.getAttribute("data-theme") === "dark" ||
-      (!root.hasAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    var dark = root.getAttribute("data-theme") === "dark";
     root.setAttribute("data-theme", dark ? "light" : "dark");
     try { localStorage.setItem("theme", dark ? "light" : "dark"); } catch(e){}
     icon();

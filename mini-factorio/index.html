@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111713" />
+    <meta
+      name="description"
+      content="Mini-Factorio — детермінована пісочниця автоматизації фабрики"
+    />
+    <title>Mini-Factorio</title>
+    <script type="module" crossorigin src="./assets/index-CEaKAxZw.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CgWChax9.css">
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="game-canvas" aria-label="Тайлова мапа фабрики" tabindex="0"></canvas>
+
+      <header class="topbar">
+        <div class="brand" aria-label="Mini-Factorio">
+          <span class="brand-mark" aria-hidden="true">MF</span>
+          <div>
+            <strong>MINI-FACTORIO</strong>
+            <span>AUTOMATION SANDBOX · STAGE 05</span>
+          </div>
+        </div>
+
+        <div class="metrics" aria-label="Показники продуктивності">
+          <div class="metric"><span>UPS</span><strong id="ups-value">60</strong></div>
+          <div class="metric"><span>FPS</span><strong id="fps-value">—</strong></div>
+          <div class="metric"><span>TICK</span><strong id="tick-value">0</strong></div>
+        </div>
+
+        <div class="sim-controls" aria-label="Керування симуляцією">
+          <button id="pause-button" class="control-button" type="button" title="Пауза / продовжити (Space)">
+            <span id="pause-icon" aria-hidden="true">Ⅱ</span>
+            <span id="pause-label">Пауза</span>
+          </button>
+          <button id="step-button" class="control-button icon-button" type="button" title="Один тік у паузі" disabled>+1</button>
+          <div class="speed-group" aria-label="Швидкість симуляції">
+            <button class="speed-button active" data-speed="1" type="button">1×</button>
+            <button class="speed-button" data-speed="2" type="button">2×</button>
+            <button class="speed-button" data-speed="4" type="button">4×</button>
+          </div>
+        </div>
+      </header>
+
+      <aside class="map-panel">
+        <div class="eyebrow">MAP OVERVIEW</div>
+        <div class="map-line"><span>Світ</span><strong id="map-size">128 × 128</strong></div>
+        <div class="map-line"><span>Seed</span><strong id="seed-value">—</strong></div>
+        <div class="map-line"><span>Курсор</span><strong id="cursor-value">—</strong></div>
+        <div class="map-line"><span>Зум</span><strong id="zoom-value">100%</strong></div>
+        <div class="panel-divider"></div>
+        <div class="map-line"><span>TransportLine</span><strong id="line-count">0</strong></div>
+        <div class="map-line"><span>Предмети</span><strong id="item-count">0</strong></div>
+        <div class="map-line"><span>Енергомережі</span><strong id="network-count">0</strong></div>
+        <div class="panel-divider"></div>
+        <div class="map-line"><span>Мережа кВт</span><strong id="power-value">—</strong></div>
+        <div class="map-line"><span>Satisfaction</span><strong id="satisfaction-value">—</strong></div>
+        <div class="map-line"><span>Наукові пакети</span><strong id="science-count">0</strong></div>
+      </aside>
+
+      <aside id="inspector-panel" class="inspector-panel" hidden>
+        <div class="eyebrow">ENTITY INSPECTOR</div>
+        <h2 id="inspector-title">Сутність</h2>
+        <div id="inspector-status" class="inspector-status">—</div>
+        <div class="inspector-progress"><span id="inspector-progress-fill"></span></div>
+        <pre id="inspector-inventory" class="inspector-inventory">—</pre>
+        <label id="recipe-label" class="recipe-label">Рецепт автомата
+          <select id="recipe-select" class="recipe-select" hidden></select>
+        </label>
+        <div id="inspector-power" class="inspector-power">Поза електромережею</div>
+      </aside>
+
+      <section class="build-toolbar" aria-label="Панель будівництва">
+        <button class="build-slot active" data-tool="belt" type="button" aria-label="Конвеєр, клавіша 1" aria-pressed="true">
+          <span class="slot-key">1</span>
+          <span class="belt-icon" aria-hidden="true">»</span>
+          <span class="slot-name">Конвеєр</span>
+        </button>
+        <button class="build-slot" data-tool="power_pole" type="button" aria-label="Електричний стовп, клавіша 2" aria-pressed="false">
+          <span class="slot-key">2</span>
+          <span class="belt-icon pole-icon" aria-hidden="true">⚡</span>
+          <span class="slot-name">Стовп</span>
+        </button>
+        <button class="build-slot" data-tool="inserter" type="button" aria-label="Маніпулятор, клавіша 3" aria-pressed="false"><span class="slot-key">3</span><span class="belt-icon" aria-hidden="true">↦</span><span class="slot-name">Маніпулятор</span></button>
+        <button class="build-slot" data-tool="splitter" type="button" aria-label="Розподільник, клавіша 4" aria-pressed="false"><span class="slot-key">4</span><span class="belt-icon" aria-hidden="true">⑂</span><span class="slot-name">Розподільник</span></button>
+        <button class="build-slot" data-tool="burner_drill" type="button" aria-label="Твердопаливний бур, клавіша 5" aria-pressed="false"><span class="slot-key">5</span><span class="belt-icon" aria-hidden="true">⛏</span><span class="slot-name">Твердий бур</span></button>
+        <button class="build-slot" data-tool="electric_drill" type="button" aria-label="Електричний бур, клавіша 6" aria-pressed="false"><span class="slot-key">6</span><span class="belt-icon" aria-hidden="true">⛏</span><span class="slot-name">Електробур</span></button>
+        <button class="build-slot" data-tool="furnace" type="button" aria-label="Піч, клавіша 7" aria-pressed="false"><span class="slot-key">7</span><span class="belt-icon" aria-hidden="true">▣</span><span class="slot-name">Піч</span></button>
+        <button class="build-slot" data-tool="assembler" type="button" aria-label="Складальний автомат, клавіша 8" aria-pressed="false"><span class="slot-key">8</span><span class="belt-icon" aria-hidden="true">⚙</span><span class="slot-name">Автомат</span></button>
+        <button class="build-slot" data-tool="generator" type="button" aria-label="Генератор, клавіша 9" aria-pressed="false"><span class="slot-key">9</span><span class="belt-icon" aria-hidden="true">♨</span><span class="slot-name">Генератор</span></button>
+        <button class="build-slot" data-tool="chest" type="button" aria-label="Скриня, клавіша 0" aria-pressed="false"><span class="slot-key">0</span><span class="belt-icon" aria-hidden="true">▤</span><span class="slot-name">Скриня</span></button>
+        <div class="rotation-readout" title="Змінити напрямок клавішею R">
+          <kbd>R</kbd>
+          <strong id="direction-value">→</strong>
+        </div>
+        <span class="toolbar-divider"></span>
+        <button id="demo-button" class="demo-button" type="button">▶ Демо-контур</button>
+        <button id="factory-demo-button" class="demo-button" type="button">⛏ Рудне демо</button>
+        <button id="tutorial-button" class="demo-button tutorial-open" type="button" aria-controls="tutorial-panel" aria-expanded="false" title="Відкрити туторіал (F1)">? Туторіал</button>
+      </section>
+
+      <section class="utility-toolbar" aria-label="Стрес-тест, збереження й debug">
+        <button id="stress-button" class="utility-button stress" type="button">⚡ Stress: 5000+</button>
+        <button id="save-button" class="utility-button" type="button" title="Зберегти фабрику в localStorage">Save</button>
+        <button id="load-button" class="utility-button" type="button" title="Завантажити фабрику з localStorage">Load</button>
+        <button id="debug-button" class="utility-button" type="button" title="Debug-оверлей (F3)" aria-pressed="false">F3 Debug</button>
+      </section>
+
+      <section id="debug-panel" class="debug-panel" aria-label="Debug-метрики" hidden>
+        <div class="eyebrow">F3 · SIMULATION DEBUG</div>
+        <div class="debug-grid">
+          <span>UPS</span><strong id="debug-ups">—</strong>
+          <span>FPS</span><strong id="debug-fps">—</strong>
+          <span>tick(), ms</span><strong id="debug-tick-ms">—</strong>
+          <span>max tick, ms</span><strong id="debug-max-ms">—</strong>
+          <span>Предмети</span><strong id="debug-items">—</strong>
+          <span>TransportLine</span><strong id="debug-lines">—</strong>
+          <span>Енергомережі</span><strong id="debug-networks">—</strong>
+          <span>Сутності</span><strong id="debug-entities">—</strong>
+          <span>Тайл</span><strong id="debug-cursor">—</strong>
+          <span>State hash</span><strong id="debug-hash">—</strong>
+        </div>
+      </section>
+
+      <section class="controls-hint" aria-label="Керування камерою">
+        <span class="status-dot" aria-hidden="true"></span>
+        <strong>СИМУЛЯЦІЯ АКТИВНА</strong>
+        <span class="hint-divider"></span>
+        <span><kbd>WASD</kbd> рух камери</span>
+        <span><kbd>Коліщатко</kbd> масштаб</span>
+        <span><kbd>ЛКМ</kbd> стрічка · <kbd>ПКМ</kbd> демонтаж</span>
+        <span><kbd>Shift + ЛКМ</kbd> панорамування</span>
+      </section>
+
+      <section class="resource-legend" aria-label="Легенда ресурсів">
+        <span><i class="resource-swatch iron"></i>Залізна руда</span>
+        <span><i class="resource-swatch copper"></i>Мідна руда</span>
+        <span><i class="resource-swatch coal"></i>Вугілля</span>
+        <span><i class="resource-swatch stone"></i>Камінь</span>
+      </section>
+
+      <section id="tutorial-panel" class="tutorial-panel" role="dialog" aria-modal="false" aria-labelledby="tutorial-title" tabindex="-1" hidden>
+        <header class="tutorial-header">
+          <div>
+            <span id="tutorial-step-counter" class="tutorial-counter">КРОК 1 / 18</span>
+            <h2 id="tutorial-title">Ласкавимо просимо на фабрику!</h2>
+          </div>
+          <button id="tutorial-skip" class="tutorial-skip" type="button" title="Пропустити й закрити туторіал" aria-label="Пропустити туторіал">×</button>
+        </header>
+        <div class="tutorial-progress" aria-hidden="true"><span id="tutorial-progress-fill"></span></div>
+        <p id="tutorial-description" class="tutorial-description"></p>
+        <ul id="tutorial-tasks" class="tutorial-tasks" aria-live="polite"></ul>
+        <div id="tutorial-complete" class="tutorial-complete" hidden>✓ Завдання виконано — можна рухатись далі</div>
+        <footer class="tutorial-footer">
+          <button id="tutorial-back" class="tutorial-nav secondary" type="button">← Назад</button>
+          <span><kbd>F1</kbd> відкрити · <kbd>Esc</kbd> закрити</span>
+          <button id="tutorial-next" class="tutorial-nav primary" type="button">Далі →</button>
+        </footer>
+      </section>
+
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+      <div id="simulation-status" class="sr-only" role="status" aria-live="polite"></div>
+    </main>
+    <noscript>Для запуску Mini-Factorio потрібен JavaScript.</noscript>
+  </body>
+</html>
